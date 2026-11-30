@@ -50,3 +50,18 @@ Decisiones tomadas durante el desarrollo que no estaban explícitas en `ESPECIFI
 | 37 | Las subidas temporales de Livewire van a `storage/app/private/import/livewire-tmp`. El Excel subido y su temporal se borran en un `finally`, aunque la importación falle. | §9.2.10. |
 | 38 | El Excel sintético de pruebas **no se versiona** (`*.xlsx` está en `.gitignore`): se versiona su generador, `tests/Fixtures/MatriculaSintetica.php`, y los tests lo regeneran en cada ejecución. | No hay excepciones a "nunca versionar xlsx". |
 | 39 | El lector usa PhpSpreadsheet directamente (dependencia de `maatwebsite/excel`) con `readDataOnly`. `maatwebsite/excel` queda para las exportaciones de la fase 6. | Lectura por rango de columnas, con control exacto de qué se lee. |
+
+### Prueba de humo con los Excel reales (30-11-2026, `--dry-run`, solo totales)
+
+| Concepto | Esperado (§9.2 / propuesta) | Obtenido |
+|---|---|---|
+| Filas con nombre | 860 | 860 |
+| Descartados por retiro | 33 | 33 |
+| Duplicados por cambio de curso | 4 | 4 |
+| Alumnos vigentes únicos | 827 | 827 |
+| Hijos proyectados a 2027 (tras egresar 12°) | ~759 | 759 (68 egresados) |
+| Grupos familiares | ~600 | 607 (613 apoderados) |
+| Correos compartidos por dos apoderados | 6 | 6 |
+| Alumnos vigentes sin correo | 9 | 8 importados + 1 egresado de 4° medio = 9 |
+| Cursos no reconocidos | — | 0 |
+| Apoderados con teléfono no normalizable | — | 33 (para corregir a mano) |
