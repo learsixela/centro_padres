@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\InformeImportacionController;
 use App\Livewire\Admin\Auditoria;
+use App\Livewire\Admin\Importacion;
 use App\Livewire\Admin\Parametros;
 use App\Livewire\Admin\Usuarios;
 use App\Livewire\Panel\Inicio as PanelInicio;
@@ -36,6 +38,8 @@ Route::middleware('auth')->group(function () {
             Route::get('/parametros', Parametros::class)->name('parametros');
             Route::get('/usuarios', Usuarios::class)->name('usuarios');
             Route::get('/auditoria', Auditoria::class)->name('auditoria');
+            Route::get('/importacion', Importacion::class)->name('importacion');
+            Route::get('/importacion/informe.csv', InformeImportacionController::class)->name('importacion.informe');
         });
     });
 });

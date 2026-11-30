@@ -34,6 +34,13 @@ class AppServiceProvider extends ServiceProvider
 
         Model::preventLazyLoading(! $this->app->isProduction());
 
+        // Las subidas temporales de Livewire (Excel de matrícula) quedan en
+        // storage/app/private/import, que está en .gitignore y se limpia.
+        config([
+            'livewire.temporary_file_upload.disk' => 'local',
+            'livewire.temporary_file_upload.directory' => 'import/livewire-tmp',
+        ]);
+
         // Columnas estándar para tablas con SoftDeletes + motivo (CLAUDE.md regla 6).
         Blueprint::macro('eliminacionConMotivo', function () {
             /** @var Blueprint $this */

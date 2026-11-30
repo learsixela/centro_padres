@@ -21,6 +21,7 @@ new class extends Component
             $enlaces[] = ['ruta' => 'admin.parametros', 'texto' => 'Parámetros'];
             $enlaces[] = ['ruta' => 'admin.usuarios', 'texto' => 'Usuarios'];
             $enlaces[] = ['ruta' => 'admin.auditoria', 'texto' => 'Auditoría'];
+            $enlaces[] = ['ruta' => 'admin.importacion', 'texto' => 'Importar'];
         }
     } else {
         $enlaces[] = ['ruta' => 'inicio', 'texto' => 'Mi familia'];

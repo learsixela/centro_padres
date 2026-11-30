@@ -18,7 +18,11 @@
             </div>
 
             @can('administrar')
-                <div class="grid gap-4 sm:grid-cols-3">
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <a href="{{ route('admin.importacion') }}" wire:navigate class="block bg-white shadow sm:rounded-lg p-6 hover:bg-gray-50">
+                        <h3 class="font-semibold text-gray-900">Importar matrícula</h3>
+                        <p class="text-sm text-gray-600 mt-1">Carga inicial desde los Excel del colegio, con simulación previa.</p>
+                    </a>
                     <a href="{{ route('admin.parametros') }}" wire:navigate class="block bg-white shadow sm:rounded-lg p-6 hover:bg-gray-50">
                         <h3 class="font-semibold text-gray-900">Parámetros</h3>
                         <p class="text-sm text-gray-600 mt-1">Año activo, monto de cuota, libros, retención y política.</p>

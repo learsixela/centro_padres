@@ -27,3 +27,26 @@ Decisiones tomadas durante el desarrollo que no estaban explícitas en `ESPECIFI
 | 19 | Los tests corren contra MySQL (base `cpp_testing`, creada por `docker/mysql/init.sql`), no contra SQLite. | Mismo motor que en producción: ENUM, índices únicos y JSON se comportan igual. |
 | 20 | Los usuarios del personal se crean desde **Admin → Usuarios** con una contraseña aleatoria, y se les envía el enlace de "restablecer contraseña" para que definan la suya. | Nadie conoce ni transmite la contraseña inicial. |
 | 21 | `APP_HASH_KEY` se genera con `php artisan cpp:generar-hash-key`. El comando se niega a sobrescribir una clave existente. | Cambiar la clave invalida todos los `documento_hash`. |
+
+## Fase 2 — Importador
+
+| # | Decisión | Motivo |
+|---|---|---|
+| 22 | Las tablas `grupos_familiares`, `apoderados`, `hijos`, `apoderado_hijo` y `cuotas` se crean en esta fase, no en la 3. | El importador las necesita. Siguen el §6.1 tal como está. |
+| 23 | Se agregan `grupos_familiares.revision_pendiente` (bool) y `motivo_revision`. | La regla §9.2.6 pide "marcar el caso para revisión" y el modelo no tenía dónde guardarlo. |
+| 24 | `grupos_familiares.codigo` admite NULL: se asigna justo después del INSERT (`GF-` + id con 5 dígitos). | Así el código se deriva del id sin carreras entre transacciones. |
+| 25 | El lector solo procesa las columnas A–T (0–19). La U (20, Observación) queda fuera del rango leído. De la fila solo se guardan en memoria nombre, RUT del alumno (normalizado, para deduplicar), curso, apoderado, teléfono, correo y la marca de retiro. | Regla 1 y §9.1: ni siquiera se carga en memoria la Observación. |
+| 26 | Se considera retirado al alumno con valor en la columna 17, 18 **o** 19. | La tabla del §9.1 dice que las columnas 17–18 (día y mes) y la 19 (motivo) indican retiro. |
+| 27 | Duplicados por RUT del alumno: si hay varias filas vigentes, queda la **última**. Las filas sin RUT no se deduplican. | §9.2.2 y la propuesta ("tomando el último curso"). |
+| 28 | Un curso que no calza con ningún patrón se importa con **nivel pendiente** (`nivel_id` NULL), se cuenta en el informe y su grupo queda en la lista de revisión. | Es mejor no perder al alumno; un ejecutivo asigna el nivel después (§3: nivel y curso pueden quedar pendientes). |
+| 29 | Un correo con formato inválido (`email:rfc`) se trata como vacío: el grupo se arma por nombre del apoderado y el caso se cuenta aparte. | §8: en la importación se valida solo `rfc`. |
+| 30 | Grupo sin correo y sin nombre de apoderado: grupo propio por alumno. | Caso borde; no se mezcla a desconocidos. |
+| 31 | Con dos apoderados en un mismo correo, cada uno queda vinculado **solo a los hijos de sus propias filas**, aunque compartan grupo (y cuota). | Lo más conservador mientras el caso está en revisión: un ejecutivo confirma si son padre y madre. |
+| 32 | Teléfono: con dos números se toma el primero válido. "Teléfonos no normalizables" cuenta a los **apoderados** que tenían algún dato pero ninguno válido (los que no traían teléfono no se cuentan). | §9.2.9. |
+| 33 | La importación crea registros **sin observers** (`Model::withoutEvents`) y deja **un solo** registro de auditoría `importar` con los totales. | Evita cientos de filas de auditoría, que además llevarían datos personales enmascarados sin aportar nada. |
+| 34 | La importación real se niega a correr si el año destino ya tiene cuotas. La simulación siempre se permite. | Evita duplicar familias al importar dos veces. Una "importación adicional" de alumnos nuevos (pregunta abierta 19) requiere deduplicar contra la base y queda pendiente. |
+| 35 | El informe (pantalla, CSV y consola) contiene **solo totales y códigos de grupo**: ningún nombre, correo, teléfono ni RUT. El CSV va separado por `;` y con BOM, para abrirlo en Excel en español. | Regla 9 y la instrucción de no mostrar datos reales en pantalla. |
+| 36 | La pantalla guarda el informe en caché por 1 hora, por administrador, para descargar el CSV. La descarga queda auditada (`exportar`). | §9.2.9 y §10. |
+| 37 | Las subidas temporales de Livewire van a `storage/app/private/import/livewire-tmp`. El Excel subido y su temporal se borran en un `finally`, aunque la importación falle. | §9.2.10. |
+| 38 | El Excel sintético de pruebas **no se versiona** (`*.xlsx` está en `.gitignore`): se versiona su generador, `tests/Fixtures/MatriculaSintetica.php`, y los tests lo regeneran en cada ejecución. | No hay excepciones a "nunca versionar xlsx". |
+| 39 | El lector usa PhpSpreadsheet directamente (dependencia de `maatwebsite/excel`) con `readDataOnly`. `maatwebsite/excel` queda para las exportaciones de la fase 6. | Lectura por rango de columnas, con control exacto de qué se lee. |
