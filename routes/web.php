@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\InformeImportacionController;
+use App\Http\Controllers\Panel\ReciboController;
 use App\Livewire\Admin\Auditoria;
 use App\Livewire\Admin\Importacion;
 use App\Livewire\Admin\Parametros;
@@ -8,10 +9,14 @@ use App\Livewire\Admin\SolicitudesCorreccion;
 use App\Livewire\Admin\Usuarios;
 use App\Livewire\Panel\ApoderadosPorValidar;
 use App\Livewire\Panel\Buscador;
+use App\Livewire\Panel\Cuadre;
 use App\Livewire\Panel\FichaGrupo;
 use App\Livewire\Panel\Inicio as PanelInicio;
 use App\Livewire\Panel\Papelera;
 use App\Livewire\Panel\RegistrarFamilia;
+use App\Livewire\Panel\Transferencias;
+use App\Livewire\Publico\ConsultarCuota;
+use App\Livewire\Publico\InformarTransferencia;
 use App\Livewire\Publico\Registro;
 use App\Livewire\Publico\SolicitarCorreccion;
 use App\Livewire\Seguridad\DosFactores;
@@ -23,6 +28,8 @@ Route::view('/privacidad', 'legal.privacidad-v1')->name('privacidad');
 // Los apoderados no tienen cuenta: todo lo suyo son formularios públicos.
 Route::get('/registro', Registro::class)->name('registro');
 Route::get('/solicitar-correccion', SolicitarCorreccion::class)->name('solicitar-correccion');
+Route::get('/informar-transferencia', InformarTransferencia::class)->name('informar-transferencia');
+Route::get('/consultar-cuota', ConsultarCuota::class)->name('consultar-cuota');
 
 // --- Personal autenticado (ejecutivos y administradores) ---
 Route::middleware('auth')->group(function () {
@@ -47,6 +54,9 @@ Route::middleware('auth')->group(function () {
             Route::get('/registrar-familia', RegistrarFamilia::class)->name('registrar-familia');
             Route::get('/apoderados-por-validar', ApoderadosPorValidar::class)->name('por-validar');
             Route::get('/papelera', Papelera::class)->name('papelera');
+            Route::get('/transferencias', Transferencias::class)->name('transferencias');
+            Route::get('/cuadre', Cuadre::class)->name('cuadre');
+            Route::get('/pagos/{pago}/recibo.pdf', ReciboController::class)->whereNumber('pago')->name('recibo');
         });
 
         Route::prefix('admin')->name('admin.')->middleware('can:administrar')->group(function () {

@@ -7,6 +7,7 @@ use App\Models\GrupoFamiliar;
 use App\Models\Hijo;
 use App\Models\User;
 use App\Services\AuditoriaService;
+use App\Services\CuotaService;
 use App\Services\UnionGrupoService;
 use Livewire\Livewire;
 
@@ -63,7 +64,7 @@ test('no se puede unir un grupo consigo mismo ni sin motivo', function () {
 });
 
 test('la unión es atómica: si falla, no queda nada a medias', function () {
-    $servicio = new class(app(AuditoriaService::class)) extends UnionGrupoService
+    $servicio = new class(app(AuditoriaService::class), app(CuotaService::class)) extends UnionGrupoService
     {
         protected function reasignarPagos(Cuota $origen, Cuota $destino): int
         {

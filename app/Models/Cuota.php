@@ -6,6 +6,7 @@ use App\Enums\EstadoCuota;
 use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Cuota extends Model
 {
@@ -31,5 +32,15 @@ class Cuota extends Model
     public function anioEscolar(): BelongsTo
     {
         return $this->belongsTo(AnioEscolar::class);
+    }
+
+    public function pagos(): HasMany
+    {
+        return $this->hasMany(Pago::class);
+    }
+
+    public function devoluciones(): HasMany
+    {
+        return $this->hasMany(Devolucion::class);
     }
 }

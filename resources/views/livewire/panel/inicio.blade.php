@@ -22,6 +22,20 @@
             </div>
 
             <div>
+                <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Pagos</h3>
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <a href="{{ route('panel.transferencias') }}" wire:navigate class="{{ $tarjeta }}">
+                        <h4 class="font-semibold text-gray-900">Transferencias por validar</h4>
+                        <p class="text-sm text-gray-600 mt-1">{{ $transferenciasPendientes }} pendiente(s).</p>
+                    </a>
+                    <a href="{{ route('panel.cuadre') }}" wire:navigate class="{{ $tarjeta }}">
+                        <h4 class="font-semibold text-gray-900">Cuadre diario</h4>
+                        <p class="text-sm text-gray-600 mt-1">Totales por medio de pago y por usuario.</p>
+                    </a>
+                </div>
+            </div>
+
+            <div>
                 <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Familias</h3>
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <a href="{{ route('panel.buscar') }}" wire:navigate class="{{ $tarjeta }}">

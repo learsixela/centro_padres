@@ -3,8 +3,10 @@
 namespace App\Services;
 
 use App\Models\Cuota;
+use App\Models\Devolucion;
 use App\Models\GrupoFamiliar;
 use App\Models\Hijo;
+use App\Models\Pago;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -13,12 +15,15 @@ use InvalidArgumentException;
  * ellos sus vínculos) pasan del grupo origen al destino; el origen queda
  * soft-deleted. Todo en una transacción y auditado.
  *
- * Los pagos de la cuota del origen se reasignan a la cuota del destino en
- * la fase 4 (ver reasignarPagos); entonces se calcula el exceso a devolver.
+ * Los pagos de la cuota del origen se reasignan a la cuota del destino y se
+ * informa el exceso pagado, que debe registrarse como devolución.
  */
 class UnionGrupoService
 {
-    public function __construct(private AuditoriaService $auditoria) {}
+    public function __construct(
+        private AuditoriaService $auditoria,
+        private CuotaService $cuotas,
+    ) {}
 
     /**
      * @return array{hijos_movidos: int, cuotas_movidas: int, cuotas_fusionadas: int, exceso: int}
@@ -92,11 +97,23 @@ class UnionGrupoService
     }
 
     /**
-     * Mueve los pagos de la cuota del origen a la del destino y devuelve el
-     * exceso pagado. Sin pagos (fase 3) no hay nada que mover.
+     * Mueve los pagos (y sus devoluciones) de la cuota del origen a la del
+     * destino, recalcula ambas y devuelve el exceso pagado por sobre el monto,
+     * que el personal debe registrar como devolución.
      */
     protected function reasignarPagos(Cuota $origen, Cuota $destino): int
     {
-        return 0;
+        Cuota::query()->whereKey([$origen->id, $destino->id])->lockForUpdate()->get();
+
+        Pago::query()->where('cuota_id', $origen->id)->get()
+            ->each(fn (Pago $pago) => $pago->update(['cuota_id' => $destino->id]));
+
+        Devolucion::query()->where('cuota_id', $origen->id)->get()
+            ->each(fn (Devolucion $devolucion) => $devolucion->update(['cuota_id' => $destino->id]));
+
+        $this->cuotas->recalcular($origen);
+        $this->cuotas->recalcular($destino);
+
+        return $this->cuotas->exceso($destino);
     }
 }

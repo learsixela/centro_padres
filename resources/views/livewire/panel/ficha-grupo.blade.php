@@ -182,16 +182,7 @@
 
                 <div class="space-y-6">
                     {{-- Cuota --}}
-                    <section class="bg-white shadow sm:rounded-lg p-5 text-sm">
-                        <h3 class="font-semibold text-gray-900 mb-2">Cuota {{ $anio?->anio }}</h3>
-                        @if ($cuota)
-                            <p>Monto: <strong>{{ \App\Support\Formato::pesos($cuota->monto) }}</strong></p>
-                            <p>Estado: <strong>{{ $cuota->estado->etiqueta() }}</strong></p>
-                            <p class="text-xs text-gray-500 mt-2">El registro de pagos llega en la fase 4.</p>
-                        @else
-                            <p class="text-gray-500">Sin cuota para el año activo.</p>
-                        @endif
-                    </section>
+                    <livewire:panel.cuota-grupo :grupo-id="$grupo->id" :key="'cuota-'.$grupo->id" />
 
                     {{-- Notas y revisión --}}
                     <section class="bg-white shadow sm:rounded-lg p-5 text-sm space-y-2">

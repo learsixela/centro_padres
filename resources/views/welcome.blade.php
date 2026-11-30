@@ -23,6 +23,8 @@
 
         <div class="pt-2 flex flex-col gap-2">
             <a href="{{ route('registro') }}" class="inline-flex justify-center items-center px-4 py-2 bg-gray-800 rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700">Registrar a mi familia</a>
+            <a href="{{ route('informar-transferencia') }}" class="inline-flex justify-center items-center px-4 py-2 bg-gray-800 rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700">Informar una transferencia</a>
+            <a href="{{ route('consultar-cuota') }}" class="inline-flex justify-center items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest hover:bg-gray-50">Consultar mi cuota</a>
             <a href="{{ route('solicitar-correccion') }}" class="inline-flex justify-center items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest hover:bg-gray-50">Corregir mis datos</a>
         </div>
 

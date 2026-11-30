@@ -288,6 +288,7 @@ class FichaGrupo extends Component
                     $mensaje .= ' Hay un exceso pagado de '.Formato::pesos($resultado['exceso']).': registra la devolución.';
                 }
                 session()->flash('status', $mensaje);
+                $this->dispatch('grupo-actualizado');
                 break;
 
             default:
@@ -309,8 +310,6 @@ class FichaGrupo extends Component
             'grupo' => $grupo,
             'hijos' => $hijos,
             'apoderados' => $apoderados,
-            'cuota' => $anio ? $grupo->cuotaDe($anio) : null,
-            'anio' => $anio,
             'niveles' => Nivel::query()->orderBy('orden')->get(['id', 'nombre']),
             'cursos' => $this->hijoEditando && $this->hijo['nivel_id'] !== '' && $anio
                 ? Curso::query()->where('anio_escolar_id', $anio->id)->where('nivel_id', $this->hijo['nivel_id'])->orderBy('nombre')->get(['id', 'nombre'])

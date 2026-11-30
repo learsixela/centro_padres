@@ -19,7 +19,9 @@ new class extends Component
         // Las pantallas de administración se abren desde las tarjetas del panel.
         $enlaces[] = ['ruta' => 'panel', 'texto' => 'Panel'];
         $enlaces[] = ['ruta' => 'panel.buscar', 'texto' => 'Buscar'];
+        $enlaces[] = ['ruta' => 'panel.transferencias', 'texto' => 'Transferencias'];
         $enlaces[] = ['ruta' => 'panel.por-validar', 'texto' => 'Por validar'];
+        $enlaces[] = ['ruta' => 'panel.cuadre', 'texto' => 'Cuadre'];
         if (auth()->user()->esAdministrador()) {
             $enlaces[] = ['ruta' => 'admin.solicitudes', 'texto' => 'Solicitudes'];
         }
