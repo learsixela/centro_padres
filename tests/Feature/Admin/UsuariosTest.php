@@ -50,7 +50,7 @@ test('el administrador cambia el rol y desactiva a otro usuario', function () {
 
 test('un administrador no puede quitarse a sí mismo el acceso', function () {
     Livewire::test(Usuarios::class)
-        ->call('cambiarRol', $this->admin->id, 'apoderado')
+        ->call('cambiarRol', $this->admin->id, 'ejecutivo')
         ->assertForbidden();
 
     Livewire::test(Usuarios::class)

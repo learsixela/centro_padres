@@ -7,7 +7,6 @@ use App\Enums\TipoDocumento;
 use App\Models\Nivel;
 use App\Models\User;
 use App\Services\Apoderados\DatosRegistro;
-use App\Services\ConsentimientoService;
 use App\Services\RegistroApoderadoService;
 use App\Services\Rut;
 use Database\Factories\UserFactory;
@@ -49,10 +48,13 @@ class DesarrolloSeeder extends Seeder
         $this->command?->info('Usuarios demo creados (contraseña "password"). Secreto TOTP demo: '.UserFactory::SECRETO_2FA);
     }
 
+    /** RUT ficticio de "Apoderado Demo", para probar los formularios públicos. */
+    public const RUT_DEMO = '30000005-3';
+
     /**
-     * Familias FICTICIAS: una con cuenta (apoderado@demo.test), una
-     * pendiente de validación, dos separadas para probar la unión y diez
-     * importadas sin cuenta.
+     * Familias FICTICIAS (los apoderados no tienen cuenta): una activa,
+     * una pendiente de validación, dos separadas para probar la unión y diez
+     * importadas.
      */
     private function familiasFicticias(): void
     {
@@ -66,22 +68,18 @@ class DesarrolloSeeder extends Seeder
             'nivel_id' => $faker->randomElement($niveles),
         ])->all();
 
-        // Apoderado con cuenta activa.
-        $conCuenta = $registro->registrar(new DatosRegistro(TipoDocumento::Rut, $rut(), 'Apoderado Demo', 'apoderado@demo.test', '+56911112222', $hijos(2)), $ejecutivo);
-        $user = User::factory()->create(['name' => 'Apoderado Demo', 'email' => 'apoderado@demo.test']);
-        $conCuenta->update(['user_id' => $user->id]);
-        app(ConsentimientoService::class)->registrar($conCuenta);
+        // Familia activa (registrada por un ejecutivo). RUT conocido para probar formularios públicos.
+        $registro->registrar(new DatosRegistro(TipoDocumento::Rut, self::RUT_DEMO, 'Apoderado Demo', 'apoderado@demo.test', '+56911112222', $hijos(2)), $ejecutivo);
 
-        // Autorregistrado, pendiente de validación.
-        $registro->registrar(new DatosRegistro(TipoDocumento::Rut, $rut(), 'Pendiente Demo', 'pendiente@demo.test', null, $hijos(1), 'password-demo'));
-        User::where('email', 'pendiente@demo.test')->update(['email_verified_at' => now()]);
+        // Registrada desde el formulario público: pendiente de validación.
+        $registro->registrar(new DatosRegistro(TipoDocumento::Rut, $rut(), 'Pendiente Demo', 'pendiente@demo.test', null, $hijos(1)));
 
         // Padres separados: dos grupos con el mismo hijo, para probar la unión.
         $hijoComun = [['nombre' => 'Hijo Compartido Demo', 'nivel_id' => $niveles[4]]];
         $registro->registrar(new DatosRegistro(TipoDocumento::Rut, $rut(), 'Madre Separada Demo', 'madre@demo.test', null, $hijoComun), $ejecutivo);
         $registro->registrar(new DatosRegistro(TipoDocumento::Rut, $rut(), 'Padre Separado Demo', 'padre@demo.test', null, $hijoComun), $ejecutivo);
 
-        // Importados sin cuenta (para probar el envío de activaciones).
+        // Importados (sin documento, como los del Excel).
         foreach (range(1, 10) as $i) {
             $apoderado = $registro->registrar(new DatosRegistro(TipoDocumento::Rut, $rut(), $faker->name(), "importado{$i}@demo.test", null, $hijos(random_int(1, 3))), $ejecutivo);
             $apoderado->update(['estado' => EstadoApoderado::Importado, 'documento_cifrado' => null, 'documento_hash' => null]);

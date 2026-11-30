@@ -10,7 +10,6 @@ return new class extends Migration
     {
         Schema::create('apoderados', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->nullable()->unique()->constrained('users')->nullOnDelete();
             $table->enum('tipo_documento', ['rut', 'pasaporte', 'otro'])->default('rut');
             $table->text('documento_cifrado')->nullable();
             $table->char('documento_hash', 64)->nullable()->unique();

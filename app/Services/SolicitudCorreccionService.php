@@ -95,7 +95,6 @@ class SolicitudCorreccionService
         });
 
         $this->notificarResolucion($solicitud);
-        $this->cambio->enviarActivacionPendiente();
     }
 
     public function rechazar(SolicitudCorreccion $solicitud, User $admin, string $comentario): void
@@ -152,14 +151,6 @@ class SolicitudCorreccionService
 
         if ($cambios === []) {
             return;
-        }
-
-        if (isset($cambios['email']) && $apoderado->user) {
-            if (User::query()->where('email', $cambios['email'])->whereKeyNot($apoderado->user_id)->exists()) {
-                throw new InvalidArgumentException('El correo propuesto ya está en uso por otra cuenta.');
-            }
-
-            $apoderado->user->forceFill(['email' => $cambios['email']])->save();
         }
 
         $apoderado->update($cambios);

@@ -14,7 +14,7 @@ class ApoderadoPolicy
 
     public function view(User $user, Apoderado $apoderado): bool
     {
-        return $user->esPersonal() || $user->apoderado?->is($apoderado);
+        return $user->esPersonal();
     }
 
     public function update(User $user, Apoderado $apoderado): bool
@@ -25,11 +25,6 @@ class ApoderadoPolicy
     public function validar(User $user, Apoderado $apoderado): bool
     {
         return $user->esPersonal();
-    }
-
-    public function enviarActivacion(User $user, Apoderado $apoderado): bool
-    {
-        return $user->esPersonal() && $apoderado->user_id === null;
     }
 
     public function delete(User $user, Apoderado $apoderado): bool

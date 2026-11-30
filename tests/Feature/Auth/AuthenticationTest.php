@@ -12,7 +12,7 @@ test('la pantalla de login se muestra en español', function () {
         ->assertSee('Contraseña');
 });
 
-test('un apoderado sin 2FA ingresa y va a su inicio', function () {
+test('un usuario sin 2FA ingresa (y luego el panel le exigirá configurarlo)', function () {
     $user = User::factory()->create();
 
     Volt::test('pages.auth.login')
@@ -82,9 +82,10 @@ test('el login tiene rate limit de 5 intentos por minuto', function () {
 });
 
 test('el menú de navegación se muestra', function () {
-    $this->actingAs(User::factory()->create());
+    sembrarBase();
+    $this->actingAs(User::factory()->conDosFactores()->create());
 
-    $this->get('/mi-familia')
+    $this->get('/panel')
         ->assertOk()
         ->assertSeeVolt('layout.navigation');
 });

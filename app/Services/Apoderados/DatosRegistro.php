@@ -19,6 +19,5 @@ final readonly class DatosRegistro
         public string $email,
         public ?string $telefono,
         public array $hijos,
-        public ?string $password = null,
     ) {}
 }

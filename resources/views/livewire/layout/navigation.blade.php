@@ -23,8 +23,6 @@ new class extends Component
         if (auth()->user()->esAdministrador()) {
             $enlaces[] = ['ruta' => 'admin.solicitudes', 'texto' => 'Solicitudes'];
         }
-    } else {
-        $enlaces[] = ['ruta' => 'mi-familia', 'texto' => 'Mi familia'];
     }
 @endphp
 

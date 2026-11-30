@@ -9,13 +9,7 @@ class HijoPolicy
 {
     public function view(User $user, Hijo $hijo): bool
     {
-        if ($user->esPersonal()) {
-            return true;
-        }
-
-        $grupo = $hijo->grupoFamiliar;
-
-        return $grupo !== null && (bool) $user->apoderado?->perteneceAGrupo($grupo);
+        return $user->esPersonal();
     }
 
     /** Editar nombre, nivel y curso: solo el personal (§5). */

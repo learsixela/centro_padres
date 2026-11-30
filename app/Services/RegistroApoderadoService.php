@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Enums\EstadoApoderado;
-use App\Enums\Rol;
 use App\Enums\TipoDocumento;
 use App\Models\AnioEscolar;
 use App\Models\Apoderado;
@@ -61,29 +60,18 @@ class RegistroApoderadoService
         if ($porEmail) {
             throw new ApoderadoYaRegistrado($porEmail);
         }
-
-        $usuario = User::query()->where('email', $email)->first();
-
-        if ($usuario) {
-            throw new ApoderadoYaRegistrado($usuario->apoderado);
-        }
     }
 
     /**
-     * Autorregistro (sin $ejecutivo): crea usuario, apoderado
-     * `pendiente_validacion`, grupo, cuota del año activo, hijos y
-     * consentimiento. Registro por un ejecutivo: el apoderado queda `activo`
-     * sin usuario; se le envía después el enlace de activación.
+     * Los apoderados no tienen cuenta. Formulario público (sin $ejecutivo):
+     * crea el apoderado `pendiente_validacion`, grupo, cuota del año activo,
+     * hijos y consentimiento. Registro por un ejecutivo: queda `activo`.
      *
      * @throws ApoderadoYaRegistrado
      */
     public function registrar(DatosRegistro $datos, ?User $ejecutivo = null): Apoderado
     {
         $autorregistro = $ejecutivo === null;
-
-        if ($autorregistro && ($datos->password === null || $datos->password === '')) {
-            throw new InvalidArgumentException('El autorregistro requiere contraseña.');
-        }
 
         $documento = $this->hasher->normalizar($datos->tipoDocumento, $datos->documento)
             ?? throw new InvalidArgumentException('Documento inválido.');
@@ -95,20 +83,7 @@ class RegistroApoderadoService
 
         try {
             $apoderado = DB::transaction(function () use ($datos, $documento, $email, $anio, $autorregistro) {
-                $user = null;
-
-                if ($autorregistro) {
-                    $user = User::create([
-                        'name' => $datos->nombre,
-                        'email' => $email,
-                        'password' => $datos->password,
-                        'rol' => Rol::Apoderado,
-                        'activo' => true,
-                    ]);
-                }
-
                 $apoderado = Apoderado::create([
-                    'user_id' => $user?->id,
                     'tipo_documento' => $datos->tipoDocumento,
                     'documento_cifrado' => $documento,
                     'documento_hash' => $this->hasher->hash($datos->tipoDocumento, $documento),
@@ -138,10 +113,6 @@ class RegistroApoderadoService
             }
 
             throw $e;
-        }
-
-        if ($autorregistro) {
-            $apoderado->user->sendEmailVerificationNotification();
         }
 
         return $apoderado;
@@ -209,17 +180,7 @@ class RegistroApoderadoService
             ];
         }
 
-        DB::transaction(function () use ($apoderado, $cambios, $email) {
-            if ($apoderado->user && $email !== null && $email !== $apoderado->user->email) {
-                if (User::query()->where('email', $email)->whereKeyNot($apoderado->user_id)->exists()) {
-                    throw new InvalidArgumentException('Ese correo ya lo usa otra cuenta.');
-                }
-
-                $apoderado->user->forceFill(['email' => $email])->save();
-            }
-
-            $apoderado->update($cambios);
-        });
+        $apoderado->update($cambios);
     }
 
     /** Un ejecutivo valida a un apoderado autorregistrado (regla 11). */

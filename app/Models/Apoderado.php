@@ -8,7 +8,6 @@ use App\Models\Concerns\Auditable;
 use App\Models\Concerns\EliminaConMotivo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Collection;
@@ -24,7 +23,6 @@ class Apoderado extends Model
     protected $table = 'apoderados';
 
     protected $fillable = [
-        'user_id',
         'tipo_documento',
         'documento_cifrado',
         'documento_hash',
@@ -47,11 +45,6 @@ class Apoderado extends Model
             'documento_cifrado' => 'encrypted',
             'telefono_cifrado' => 'encrypted',
         ];
-    }
-
-    public function user(): BelongsTo
-    {
-        return $this->belongsTo(User::class);
     }
 
     public function vinculos(): HasMany

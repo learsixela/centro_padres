@@ -14,16 +14,13 @@ use App\Models\Cuota;
 use App\Models\Hijo;
 use App\Models\SolicitudCorreccion;
 use App\Models\User;
-use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Notification;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 
 beforeEach(function () {
     sembrarBase();
     Mail::fake();
-    Notification::fake();
 });
 
 function formularioRegistro(array $cambios = []): Testable
@@ -34,8 +31,6 @@ function formularioRegistro(array $cambios = []): Testable
         'nombre' => 'Apoderada Ficticia',
         'email' => 'apoderada.ficticia@example.com',
         'telefono' => '9 8765 4321',
-        'password' => 'clave-segura-123',
-        'password_confirmation' => 'clave-segura-123',
         'hijos' => [['nombre' => 'Hija Ficticia', 'nivel_id' => ''], ['nombre' => 'Hijo Ficticio', 'nivel_id' => '']],
         'acepta_politica' => true,
     ], $cambios);
@@ -48,19 +43,19 @@ function formularioRegistro(array $cambios = []): Testable
     return $componente->call('registrar');
 }
 
-test('regla 11: el autorregistro crea apoderado pendiente, grupo, una sola cuota, hijos y consentimiento', function () {
+test('regla 11: el formulario público crea apoderado pendiente (sin cuenta), grupo, una sola cuota, hijos y consentimiento', function () {
     $rut = rutFicticio();
 
     formularioRegistro(['documento' => $rut])
         ->assertHasNoErrors()
-        ->assertRedirect(route('verification.notice'));
+        ->assertSet('registrado', true)
+        ->assertSee('Recibimos tu registro');
 
     $apoderado = Apoderado::sole();
     expect($apoderado->estado)->toBe(EstadoApoderado::PendienteValidacion)
         ->and($apoderado->documento_cifrado)->toBe($rut)
         ->and($apoderado->telefono_cifrado)->toBe('+56987654321')
-        ->and($apoderado->user)->not->toBeNull()
-        ->and($apoderado->user->hasVerifiedEmail())->toBeFalse();
+        ->and(User::count())->toBe(0);
 
     $grupos = $apoderado->gruposIds();
     expect($grupos)->toHaveCount(1)
@@ -68,8 +63,14 @@ test('regla 11: el autorregistro crea apoderado pendiente, grupo, una sola cuota
         ->and(Cuota::first()->monto)->toBe(AnioEscolar::activo()->monto_cuota)
         ->and(Consentimiento::where('apoderado_id', $apoderado->id)->value('version_politica'))->toBe('v1');
 
-    $this->assertAuthenticatedAs($apoderado->user);
-    Notification::assertSentTo($apoderado->user, VerifyEmail::class);
+    $this->assertGuest();
+});
+
+test('el formulario de registro no pide contraseña', function () {
+    $this->get(route('registro'))
+        ->assertOk()
+        ->assertDontSee('type="password"', false)
+        ->assertDontSee('Contraseña');
 });
 
 test('regla 11: un ejecutivo valida al apoderado autorregistrado', function () {
@@ -110,13 +111,12 @@ test('regla 7: documento duplicado no revela datos del registro existente', func
     $html = $componente->html();
     expect($html)->not->toContain('Nombre Secreto Existente')
         ->not->toContain('secreto.existente')
-        ->not->toContain('955554444')
-        ->not->toContain((string) $existente->id);
+        ->not->toContain('955554444');
 
     // El snapshot de Livewire (lo que viaja al navegador) tampoco tiene el id ni datos.
     expect(json_encode($componente->snapshot))->not->toContain('apoderado_id')->not->toContain('Secreto');
 
-    expect(Apoderado::count())->toBe(1)->and(User::where('rol', 'apoderado')->count())->toBe(0);
+    expect(Apoderado::count())->toBe(1);
 });
 
 test('regla 7: si no coincide el documento, busca por correo', function () {

@@ -90,3 +90,13 @@ Decisiones tomadas durante el desarrollo que no estaban explícitas en `ESPECIFI
 | 57 | Las pantallas de administración se abren desde tarjetas del panel; el menú superior queda con Panel, Buscar, Por validar y (admin) Solicitudes. | Menú usable en móvil. |
 | 58 | Pendiente para una fase posterior (no está asignado en el §15): la pantalla de **cursos 2027** y su asignación masiva por nivel. La ficha ya permite elegir curso si existen cursos para el nivel y el año activo. | Se propone incluirla en la fase 5 o en la 6. |
 | 59 | `DesarrolloSeeder` crea 14 familias ficticias: una con cuenta (`apoderado@demo.test`), una pendiente de validación (`pendiente@demo.test`, contraseña `password-demo`), dos "padres separados" con el mismo hijo y diez importadas sin cuenta. Los RUT son generados al azar con DV válido. | Probar a mano las reglas 7–11. |
+
+## Cambio del product owner (30-11-2026): los apoderados no tienen cuenta
+
+| # | Decisión | Motivo |
+|---|---|---|
+| 60 | **Los apoderados nunca tienen cuenta ni contraseña.** El registro es un formulario público directo: crea al apoderado `pendiente_validacion` con su grupo, la cuota, los hijos y el consentimiento, y muestra "Recibimos tu registro". **Reemplaza las decisiones 45–48** (verificación de correo, activación por enlace, envío masivo) y la parte de cuentas de la 53. | Instrucción del product owner. |
+| 61 | Se eliminaron: `tokens_activacion`, activación de cuenta, envío masivo de activaciones, "Mi familia", re-aceptación de la política al iniciar sesión, `apoderados.user_id` y el rol `apoderado`. `users` queda solo para el personal (`ejecutivo`, `administrador`), siempre con 2FA para el panel. El login pasa a llamarse "Ingreso del personal". | Consecuencia de la 60. |
+| 62 | Todo lo que §5 y §10 atribuían al apoderado con cuenta pasa a **formularios públicos identificados con documento + correo registrado, que nunca muestran datos en pantalla**: la respuesta es siempre genérica y la información (estado de cuota, recibos, resolución) llega **solo al correo registrado**. Se aplica en la fase 4 (informar transferencia, consultar cuota), la fase 5 (libros) y la fase 6 (derechos del titular). | Sin cuenta no hay sesión que proteja los datos; el correo registrado es el canal confiable (regla 8, §12). |
+| 63 | El consentimiento se registra al enviar el formulario de registro. Si cambia la versión de la política, ya no se puede pedir en un login: se registrará al próximo formulario que envíe el apoderado (fase 4 en adelante). | Consecuencia de la 60. |
+| 64 | Seeder: "Apoderado Demo" usa el RUT ficticio fijo `30.000.005-3` y el correo `apoderado@demo.test`, para probar a mano los formularios públicos. | Pruebas manuales. |

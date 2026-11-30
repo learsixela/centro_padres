@@ -159,16 +159,12 @@
                                                     <span class="ms-1 rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-700">{{ $a->estado->etiqueta() }}</span>
                                                 </p>
                                                 <p class="text-gray-600">{{ $a->email ?? 'Sin correo' }} · {{ \App\Support\Formato::telefono($a->telefono_cifrado) }}</p>
-                                                <p class="text-gray-500">{{ $a->tipo_documento->etiqueta() }}: {{ \App\Support\Formato::documentoEnmascarado($a->documento_cifrado) }}
-                                                    · Cuenta: {{ $a->user ? ($a->user->activo ? 'activa' : 'desactivada') : 'sin activar' }}</p>
+                                                <p class="text-gray-500">{{ $a->tipo_documento->etiqueta() }}: {{ \App\Support\Formato::documentoEnmascarado($a->documento_cifrado) }}</p>
                                             </div>
                                             @unless ($grupo->trashed())
                                                 <div class="flex flex-wrap gap-2 items-start">
                                                     @if ($a->estado === \App\Enums\EstadoApoderado::PendienteValidacion)
                                                         <button type="button" class="underline text-green-700" wire:click="validarApoderado({{ $a->id }})">Validar</button>
-                                                    @endif
-                                                    @if (! $a->user_id && $a->email)
-                                                        <button type="button" class="underline text-indigo-700" wire:click="enviarActivacion({{ $a->id }})" wire:confirm="¿Enviar el enlace de activación a {{ $a->email }}?">Enviar activación</button>
                                                     @endif
                                                     <button type="button" class="underline text-indigo-700" wire:click="editarApoderado({{ $a->id }})">Editar</button>
                                                     <button type="button" class="underline text-red-700" wire:click="pedirMotivo('apoderado', {{ $a->id }})">Eliminar</button>

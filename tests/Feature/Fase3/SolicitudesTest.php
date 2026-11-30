@@ -3,7 +3,6 @@
 use App\Enums\EstadoSolicitud;
 use App\Enums\TipoSolicitud;
 use App\Livewire\Admin\SolicitudesCorreccion;
-use App\Mail\ActivacionCuenta;
 use App\Mail\SolicitudCorreccionResuelta;
 use App\Models\Apoderado;
 use App\Models\ApoderadoHijo;
@@ -68,8 +67,6 @@ test('aprobar una corrección aplica solo los campos marcados', function () {
 
 test('regla 8: el cambio de apoderado cierra los vínculos anteriores y la cuota se queda en el grupo', function () {
     $anterior = crearFamilia(hijos: ['Hijo Uno', 'Hija Dos']);
-    $user = User::factory()->create(['email' => $anterior->email]);
-    $anterior->update(['user_id' => $user->id]);
     $grupo = GrupoFamiliar::find($anterior->gruposIds()->first());
     $cuota = $grupo->cuotas()->first();
     $cuota->update(['estado' => 'pagada']); // simulamos que ya estaba pagada
@@ -95,13 +92,10 @@ test('regla 8: el cambio de apoderado cierra los vínculos anteriores y la cuota
     expect($cuota->fresh()->grupo_familiar_id)->toBe($grupo->id)
         ->and($cuota->fresh()->estado->value)->toBe('pagada');
 
-    // El nuevo apoderado ve el grupo; el anterior ya no.
-    $userNuevo = User::factory()->create(['email' => $nuevo->email]);
-    $nuevo->update(['user_id' => $userNuevo->id]);
-    expect($userNuevo->fresh()->can('view', $grupo))->toBeTrue()
-        ->and($user->fresh()->can('view', $grupo))->toBeFalse();
+    // El grupo ahora pertenece al nuevo apoderado; el anterior ya no tiene grupos.
+    expect($grupo->apoderadosVigentes()->pluck('id')->all())->toBe([$nuevo->id])
+        ->and($anterior->gruposIds())->toBeEmpty();
 
-    Mail::assertQueued(ActivacionCuenta::class, fn ($m) => $m->hasTo('nueva.apoderada@example.com'));
     expect(Auditoria::where('accion', 'cambio_apoderado')->exists())->toBeTrue();
 });
 

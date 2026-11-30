@@ -4,7 +4,6 @@ use App\Enums\TipoDocumento;
 use App\Models\Apoderado;
 use App\Models\User;
 use App\Services\Apoderados\DatosRegistro;
-use App\Services\ConsentimientoService;
 use App\Services\RegistroApoderadoService;
 use App\Services\Rut;
 use Database\Factories\UserFactory;
@@ -60,17 +59,6 @@ function crearFamilia(array $datos = [], array $hijos = ['Hijo Ficticio Uno']): 
         ),
         $datos['ejecutivo'] ?? User::factory()->ejecutivo()->create(),
     );
-}
-
-/** Usuario apoderado con cuenta vinculado a una familia nueva. */
-function apoderadoConCuenta(array $hijos = ['Hijo Ficticio Uno']): User
-{
-    $apoderado = crearFamilia(hijos: $hijos);
-    $user = User::factory()->create(['email' => $apoderado->email, 'name' => $apoderado->nombre]);
-    $apoderado->update(['user_id' => $user->id]);
-    app(ConsentimientoService::class)->registrar($apoderado);
-
-    return $user->fresh();
 }
 
 /** Carga los datos base (niveles, años, parámetros). */

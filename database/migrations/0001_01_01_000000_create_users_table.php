@@ -17,7 +17,8 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
-            $table->enum('rol', ['apoderado', 'ejecutivo', 'administrador'])->default('apoderado')->index();
+            // Solo personal del Centro de Padres: los apoderados no tienen cuenta.
+            $table->enum('rol', ['ejecutivo', 'administrador'])->default('ejecutivo')->index();
             $table->boolean('activo')->default(true);
             $table->timestamp('ultimo_acceso_at')->nullable();
             $table->rememberToken();

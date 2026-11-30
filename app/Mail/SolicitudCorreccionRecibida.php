@@ -37,7 +37,7 @@ class SolicitudCorreccionRecibida extends Mailable implements ShouldQueue
             text: 'mail.solicitud-recibida-texto',
             with: [
                 'solicitud' => SolicitudCorreccion::find($this->solicitudId),
-                'url' => $this->paraAdministrador ? route('admin.solicitudes') : route('login'),
+                'url' => $this->paraAdministrador ? route('admin.solicitudes') : null,
             ],
         );
     }

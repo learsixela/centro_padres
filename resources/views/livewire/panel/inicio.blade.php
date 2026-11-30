@@ -51,10 +51,6 @@
                             <h4 class="font-semibold text-gray-900">Solicitudes de corrección</h4>
                             <p class="text-sm text-gray-600 mt-1">{{ $solicitudesPendientes }} pendiente(s).</p>
                         </a>
-                        <a href="{{ route('admin.activaciones') }}" wire:navigate class="{{ $tarjeta }}">
-                            <h4 class="font-semibold text-gray-900">Activación de cuentas</h4>
-                            <p class="text-sm text-gray-600 mt-1">Envío masivo de enlaces a los apoderados.</p>
-                        </a>
                         <a href="{{ route('admin.importacion') }}" wire:navigate class="{{ $tarjeta }}">
                             <h4 class="font-semibold text-gray-900">Importar matrícula</h4>
                             <p class="text-sm text-gray-600 mt-1">Carga inicial desde los Excel, con simulación.</p>

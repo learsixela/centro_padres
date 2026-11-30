@@ -11,21 +11,21 @@ use App\Services\Apoderados\DatosRegistro;
 use App\Services\RegistroApoderadoService;
 use App\Services\Telefono;
 use App\Support\Reglas;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Password;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
 /**
- * Autorregistro de apoderados (regla 11): queda `pendiente_validacion`.
- * Si el documento o el correo ya existen no se revela nada (regla 7/8).
+ * Formulario público de registro de la familia. Sin cuenta ni contraseña:
+ * los apoderados no tienen usuario (decisión del product owner). Queda
+ * `pendiente_validacion` hasta que un ejecutivo lo valida (regla 11).
+ * Si el documento o el correo ya existen no se revela nada (reglas 7 y 8).
  */
 #[Layout('layouts.guest')]
-#[Title('Registro de apoderado')]
+#[Title('Registro de familia')]
 class Registro extends Component
 {
     public const MAX_INTENTOS = 5;
@@ -40,16 +40,14 @@ class Registro extends Component
 
     public string $telefono = '';
 
-    public string $password = '';
-
-    public string $password_confirmation = '';
-
     /** @var list<array{nombre: string, nivel_id: ?string}> */
     public array $hijos = [['nombre' => '', 'nivel_id' => '']];
 
     public bool $acepta_politica = false;
 
     public bool $duplicado = false;
+
+    public bool $registrado = false;
 
     public function agregarHijo(): void
     {
@@ -85,7 +83,6 @@ class Registro extends Component
             'nombre' => ['required', 'string', 'max:150'],
             'email' => ['required', Reglas::emailFormulario(), 'max:190'],
             'telefono' => ['nullable', 'string', 'max:30', new TelefonoChileno],
-            'password' => ['required', 'confirmed', Password::min(10)],
             'hijos' => ['required', 'array', 'min:1', 'max:10'],
             'hijos.*.nombre' => ['required', 'string', 'max:150'],
             'hijos.*.nivel_id' => ['nullable', 'integer', 'exists:niveles,id'],
@@ -108,23 +105,19 @@ class Registro extends Component
             email: $this->email,
             telefono: $this->telefono !== '' ? Telefono::normalizar($this->telefono) : null,
             hijos: array_map(fn ($h) => ['nombre' => trim($h['nombre']), 'nivel_id' => $h['nivel_id'] !== '' ? (int) $h['nivel_id'] : null], $this->hijos),
-            password: $this->password,
         );
 
         try {
-            $apoderado = $servicio->registrar($datos);
+            $servicio->registrar($datos);
         } catch (ApoderadoYaRegistrado $e) {
             $this->guardarContextoCorreccion($e, $datos);
             $this->duplicado = true;
-            $this->reset('password', 'password_confirmation');
 
             return;
         }
 
-        Auth::login($apoderado->user);
-        Session::regenerate();
-
-        $this->redirectRoute('verification.notice', navigate: true);
+        $this->reset('documento', 'nombre', 'email', 'telefono', 'hijos', 'acepta_politica');
+        $this->registrado = true;
     }
 
     /**

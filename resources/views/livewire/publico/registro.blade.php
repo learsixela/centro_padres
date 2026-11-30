@@ -1,10 +1,16 @@
 <div>
-    <h1 class="text-lg font-semibold text-gray-900 mb-1">Registro de apoderado</h1>
+    <h1 class="text-lg font-semibold text-gray-900 mb-1">Registro de familia</h1>
     <p class="text-sm text-gray-600 mb-4">
-        Si el Centro de Padres ya te envió un correo de activación, usa ese enlace en vez de registrarte.
+        Completa tus datos y los de tus hijos. No necesitas crear una cuenta: el Centro de Padres validará el registro.
     </p>
 
-    @if ($duplicado)
+    @if ($registrado)
+        <div class="rounded-md border border-green-300 bg-green-50 p-4 text-sm text-green-900 space-y-2" role="status">
+            <p class="font-semibold">¡Recibimos tu registro!</p>
+            <p>El Centro de Padres lo validará y te escribirá al correo que indicaste.</p>
+        </div>
+        <a href="{{ route('home') }}" class="inline-block mt-4 text-sm underline" wire:navigate>Volver al inicio</a>
+    @elseif ($duplicado)
         <div class="rounded-md border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 space-y-3" role="alert">
             <p class="font-semibold">Este documento ya está registrado.</p>
             <p>Si crees que es un error o necesitas actualizar los datos, solicita una corrección. Un administrador la revisará.</p>
@@ -52,18 +58,6 @@
                     <x-text-input id="telefono" type="tel" wire:model="telefono" class="mt-1 block w-full" placeholder="9 1234 5678" autocomplete="tel" />
                     <x-input-error :messages="$errors->get('telefono')" class="mt-1" />
                 </div>
-
-                <div class="grid sm:grid-cols-2 gap-2">
-                    <div>
-                        <x-input-label for="password" value="Contraseña (mín. 10)" />
-                        <x-text-input id="password" type="password" wire:model="password" class="mt-1 block w-full" autocomplete="new-password" />
-                    </div>
-                    <div>
-                        <x-input-label for="password_confirmation" value="Repite la contraseña" />
-                        <x-text-input id="password_confirmation" type="password" wire:model="password_confirmation" class="mt-1 block w-full" autocomplete="new-password" />
-                    </div>
-                </div>
-                <x-input-error :messages="$errors->get('password')" />
             </fieldset>
 
             <fieldset class="space-y-3">
@@ -102,9 +96,8 @@
                 <x-input-error :messages="$errors->get('acepta_politica')" class="mt-1" />
             </div>
 
-            <div class="flex items-center justify-between">
-                <a href="{{ route('login') }}" class="text-sm underline text-gray-600" wire:navigate>Ya tengo cuenta</a>
-                <x-primary-button wire:loading.attr="disabled">Registrarme</x-primary-button>
+            <div class="flex justify-end">
+                <x-primary-button wire:loading.attr="disabled">Enviar registro</x-primary-button>
             </div>
         </form>
     @endif

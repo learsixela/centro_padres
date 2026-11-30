@@ -115,7 +115,7 @@ test('restaurar con motivo limpia la eliminación y queda auditado', function ()
 test('los cambios de un usuario no registran contraseña, nombre ni correo en claro', function () {
     $user = User::factory()->create(['name' => 'Nombre Ficticio', 'email' => 'ficticio@example.com']);
 
-    $user->update(['password' => 'otra-clave-segura', 'name' => 'Otro Nombre', 'rol' => 'ejecutivo']);
+    $user->update(['password' => 'otra-clave-segura', 'name' => 'Otro Nombre', 'rol' => 'administrador']);
 
     $registros = Auditoria::query()->where('entidad', 'User')->get();
     $json = $registros->pluck('cambios')->toJson();
@@ -126,7 +126,7 @@ test('los cambios de un usuario no registran contraseña, nombre ni correo en cl
         ->not->toContain('$2y$');
 
     $edicion = $registros->firstWhere('accion', 'editar');
-    expect($edicion->cambios['despues']['rol'])->toBe('ejecutivo')
+    expect($edicion->cambios['despues']['rol'])->toBe('administrador')
         ->and($edicion->cambios['despues']['password'])->toBe('modificado');
 });
 

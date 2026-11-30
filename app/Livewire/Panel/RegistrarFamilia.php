@@ -7,7 +7,6 @@ use App\Models\GrupoFamiliar;
 use App\Models\Nivel;
 use App\Rules\DocumentoValido;
 use App\Rules\TelefonoChileno;
-use App\Services\ActivacionService;
 use App\Services\Apoderados\ApoderadoYaRegistrado;
 use App\Services\Apoderados\DatosRegistro;
 use App\Services\RegistroApoderadoService;
@@ -21,7 +20,7 @@ use Livewire\Component;
 
 /**
  * Un ejecutivo registra una familia en nombre del apoderado (§5). El
- * apoderado queda `activo` sin cuenta; puede enviarse el enlace de activación.
+ * apoderado queda `activo` (los apoderados no tienen cuenta).
  */
 #[Layout('layouts.app')]
 #[Title('Registrar familia')]
@@ -38,8 +37,6 @@ class RegistrarFamilia extends Component
     public string $telefono = '';
 
     public array $hijos = [['nombre' => '', 'nivel_id' => '']];
-
-    public bool $enviarActivacion = true;
 
     public function mount(): void
     {
@@ -61,7 +58,7 @@ class RegistrarFamilia extends Component
         }
     }
 
-    public function registrar(RegistroApoderadoService $registro, ActivacionService $activacion): void
+    public function registrar(RegistroApoderadoService $registro): void
     {
         Gate::authorize('create', GrupoFamiliar::class);
         $tipo = TipoDocumento::tryFrom($this->tipo_documento);
@@ -94,12 +91,8 @@ class RegistrarFamilia extends Component
             return;
         }
 
-        if ($this->enviarActivacion) {
-            $activacion->enviar($apoderado, auth()->user());
-        }
-
         $grupoId = $apoderado->gruposIds()->first();
-        session()->flash('status', 'Familia registrada.'.($this->enviarActivacion ? ' Se envió el enlace de activación.' : ''));
+        session()->flash('status', 'Familia registrada.');
 
         $this->redirectRoute('panel.grupo', ['grupo' => $grupoId], navigate: true);
     }

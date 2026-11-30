@@ -2,25 +2,28 @@
 
 namespace App\Enums;
 
+/**
+ * Roles de usuario. Solo existen cuentas para el personal del Centro de
+ * Padres: los apoderados no tienen cuenta ni contraseña (decisión del PO,
+ * ver docs/DECISIONES.md).
+ */
 enum Rol: string
 {
-    case Apoderado = 'apoderado';
     case Ejecutivo = 'ejecutivo';
     case Administrador = 'administrador';
 
     public function etiqueta(): string
     {
         return match ($this) {
-            self::Apoderado => 'Apoderado',
             self::Ejecutivo => 'Ejecutivo',
             self::Administrador => 'Administrador',
         };
     }
 
-    /** Roles del personal del Centro de Padres (requieren 2FA). */
+    /** Todos los roles son del personal (requieren 2FA). */
     public function esPersonal(): bool
     {
-        return $this !== self::Apoderado;
+        return true;
     }
 
     /** @return array<string, string> */

@@ -27,7 +27,8 @@ new #[Layout('layouts.guest')] #[Title('Ingresar')] class extends Component
 }; ?>
 
 <div>
-    <h1 class="text-lg font-semibold text-gray-900 mb-4">Ingresar</h1>
+    <h1 class="text-lg font-semibold text-gray-900 mb-1">Ingreso del personal</h1>
+    <p class="text-sm text-gray-600 mb-4">Solo para ejecutivos y administradores del Centro de Padres. Los apoderados no necesitan cuenta.</p>
 
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
@@ -53,10 +54,7 @@ new #[Layout('layouts.guest')] #[Title('Ingresar')] class extends Component
         </div>
 
         <div class="flex items-center justify-between mt-6 gap-3">
-            <div class="flex flex-col gap-1">
-                <a class="underline text-sm text-gray-600 hover:text-gray-900" href="{{ route('password.request') }}" wire:navigate>¿Olvidaste tu contraseña?</a>
-                <a class="underline text-sm text-gray-600 hover:text-gray-900" href="{{ route('registro') }}" wire:navigate>Registrarme como apoderado</a>
-            </div>
+            <a class="underline text-sm text-gray-600 hover:text-gray-900" href="{{ route('password.request') }}" wire:navigate>¿Olvidaste tu contraseña?</a>
 
             <x-primary-button>
                 Ingresar

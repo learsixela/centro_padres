@@ -5,19 +5,16 @@ namespace App\Models;
 use App\Enums\Rol;
 use App\Models\Concerns\Auditable;
 use Database\Factories\UserFactory;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 
 /**
- * Los apoderados que se autorregistran deben verificar su correo; los que
- * activan su cuenta por enlace y el personal creado por un admin ya quedan
- * verificados.
+ * Usuario del personal (ejecutivo o administrador). Los apoderados no
+ * tienen cuenta: interactúan con formularios públicos.
  */
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use Auditable, HasFactory, Notifiable, TwoFactorAuthenticatable;
@@ -55,11 +52,6 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
-    public function apoderado(): HasOne
-    {
-        return $this->hasOne(Apoderado::class);
-    }
-
     public function esAdministrador(): bool
     {
         return $this->rol === Rol::Administrador;
@@ -70,15 +62,10 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->rol === Rol::Ejecutivo;
     }
 
-    public function esApoderado(): bool
-    {
-        return $this->rol === Rol::Apoderado;
-    }
-
-    /** Ejecutivo o administrador. */
+    /** Ejecutivo o administrador (hoy, todo usuario). */
     public function esPersonal(): bool
     {
-        return $this->rol->esPersonal();
+        return $this->rol?->esPersonal() ?? false;
     }
 
     /** El personal debe tener 2FA confirmado para entrar al panel. */

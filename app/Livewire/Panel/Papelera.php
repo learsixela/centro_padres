@@ -62,11 +62,6 @@ class Papelera extends Component
 
         $modelo->restaurarConMotivo($this->motivo);
 
-        // Al eliminar un apoderado se desactivó su cuenta: se reactiva al restaurarlo.
-        if ($modelo instanceof Apoderado) {
-            $modelo->user?->update(['activo' => true]);
-        }
-
         $this->reset('restaurando', 'motivo');
         session()->flash('status', 'Registro restaurado.');
     }

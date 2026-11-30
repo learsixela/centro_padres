@@ -6,8 +6,8 @@ use App\Models\GrupoFamiliar;
 use App\Models\User;
 
 /**
- * Un apoderado solo ve los grupos donde tiene un vínculo vigente (regla 7
- * de CLAUDE.md). El personal ve y gestiona todos.
+ * Solo el personal accede a los grupos familiares. Los apoderados no
+ * tienen cuenta: nunca ven datos en pantalla (reciben lo suyo por correo).
  */
 class GrupoFamiliarPolicy
 {
@@ -18,11 +18,7 @@ class GrupoFamiliarPolicy
 
     public function view(User $user, GrupoFamiliar $grupo): bool
     {
-        if ($user->esPersonal()) {
-            return true;
-        }
-
-        return ! $grupo->trashed() && (bool) $user->apoderado?->perteneceAGrupo($grupo);
+        return $user->esPersonal();
     }
 
     public function create(User $user): bool
@@ -35,10 +31,9 @@ class GrupoFamiliarPolicy
         return $user->esPersonal();
     }
 
-    /** Agregar un hijo: el propio apoderado o el personal. */
     public function agregarHijo(User $user, GrupoFamiliar $grupo): bool
     {
-        return $user->esPersonal() || $this->view($user, $grupo);
+        return $user->esPersonal();
     }
 
     public function unir(User $user, GrupoFamiliar $grupo): bool

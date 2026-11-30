@@ -11,13 +11,11 @@ use App\Models\Hijo;
 use App\Models\Nivel;
 use App\Rules\DocumentoValido;
 use App\Rules\TelefonoChileno;
-use App\Services\ActivacionService;
 use App\Services\Apoderados\ApoderadoYaRegistrado;
 use App\Services\RegistroApoderadoService;
 use App\Services\UnionGrupoService;
 use App\Support\Formato;
 use App\Support\Reglas;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use InvalidArgumentException;
 use Livewire\Attributes\Layout;
@@ -214,22 +212,6 @@ class FichaGrupo extends Component
         session()->flash('status', 'Apoderado validado.');
     }
 
-    public function enviarActivacion(int $id, ActivacionService $activacion): void
-    {
-        $apoderado = $this->apoderadoDelGrupo($id);
-        $this->authorize('enviarActivacion', $apoderado);
-
-        try {
-            $activacion->enviar($apoderado, auth()->user());
-        } catch (InvalidArgumentException $e) {
-            session()->flash('error', $e->getMessage());
-
-            return;
-        }
-
-        session()->flash('status', 'Enlace de activación enviado (vence en '.ActivacionService::HORAS_VIGENCIA.' horas).');
-    }
-
     // --- Acciones con motivo -------------------------------------------
 
     public function pedirMotivo(string $tipo, ?int $id = null): void
@@ -265,11 +247,8 @@ class FichaGrupo extends Component
             case 'apoderado':
                 $apoderado = $this->apoderadoDelGrupo($id);
                 $this->authorize('delete', $apoderado);
-                DB::transaction(function () use ($apoderado) {
-                    $apoderado->user?->update(['activo' => false]);
-                    $apoderado->eliminarConMotivo($this->motivo);
-                });
-                session()->flash('status', 'Apoderado eliminado (queda en la papelera) y su cuenta desactivada.');
+                $apoderado->eliminarConMotivo($this->motivo);
+                session()->flash('status', 'Apoderado eliminado (queda en la papelera).');
                 break;
 
             case 'grupo':
@@ -324,7 +303,7 @@ class FichaGrupo extends Component
         $anio = AnioEscolar::activo();
 
         $hijos = $grupo->hijos()->with(['nivel', 'curso'])->orderBy('nombre')->get();
-        $apoderados = $grupo->apoderadosVigentes()->with('user:id,activo,email')->orderBy('nombre')->get();
+        $apoderados = $grupo->apoderadosVigentes()->orderBy('nombre')->get();
 
         return view('livewire.panel.ficha-grupo', [
             'grupo' => $grupo,

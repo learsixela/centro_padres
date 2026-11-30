@@ -15,13 +15,10 @@ use InvalidArgumentException;
 /**
  * Regla 8: al aprobar un cambio de apoderado se cierran los vínculos
  * vigentes del anterior y se crean los del nuevo. La cuota y los pedidos
- * siguen en el grupo familiar: si estaba pagada, el nuevo la ve pagada.
+ * siguen en el grupo familiar: si estaba pagada, sigue pagada.
  */
 class CambioApoderadoService
 {
-    /** Apoderados creados en esta petición a los que falta enviar la activación (tras el commit). */
-    private array $porActivar = [];
-
     public function __construct(
         private DocumentoHasher $hasher,
         private RegistroApoderadoService $registro,
@@ -85,23 +82,6 @@ class CambioApoderadoService
             'vinculos_traspasados' => $vinculos->count(),
         ]);
 
-        $this->porActivar[] = $nuevo->id;
-
         return $nuevo;
-    }
-
-    /** Envía el enlace de activación a los apoderados nuevos (después del commit). */
-    public function enviarActivacionPendiente(): void
-    {
-        $ids = $this->porActivar;
-        $this->porActivar = [];
-
-        foreach (Apoderado::query()->whereIn('id', $ids)->whereNull('user_id')->whereNotNull('email')->get() as $apoderado) {
-            if (User::query()->where('email', $apoderado->email)->exists()) {
-                continue; // Un ejecutivo debe asignarle otro correo antes de activar.
-            }
-
-            app(ActivacionService::class)->enviar($apoderado);
-        }
     }
 }

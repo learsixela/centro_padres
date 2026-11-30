@@ -1,17 +1,13 @@
 <?php
 
 use App\Enums\TipoDocumento;
-use App\Livewire\Apoderado\Consentimiento;
-use App\Livewire\Apoderado\MiFamilia;
 use App\Livewire\Panel\Buscador;
 use App\Livewire\Panel\FichaGrupo;
 use App\Livewire\Panel\Papelera;
 use App\Models\Auditoria;
 use App\Models\GrupoFamiliar;
-use App\Models\Hijo;
 use App\Models\User;
 use App\Services\DocumentoHasher;
-use App\Services\Parametros;
 use App\Services\Rut;
 use Livewire\Livewire;
 
@@ -47,34 +43,6 @@ test('regla 10: eliminar desde la ficha exige motivo y queda auditado', function
         ->and($registro->user_id)->toBe($this->ejecutivo->id);
 });
 
-test('eliminar un apoderado desactiva su cuenta y restaurarlo la reactiva', function () {
-    $user = apoderadoConCuenta();
-    $apoderado = $user->apoderado;
-    $grupo = GrupoFamiliar::find($apoderado->gruposIds()->first());
-    $this->actingAs($this->ejecutivo);
-
-    Livewire::test(FichaGrupo::class, ['grupo' => $grupo->id])
-        ->call('pedirMotivo', 'apoderado', $apoderado->id)
-        ->set('motivo', 'Ya no es apoderado')
-        ->call('confirmar');
-
-    expect($apoderado->fresh()->trashed())->toBeTrue()
-        ->and($user->fresh()->activo)->toBeFalse();
-
-    Livewire::test(Papelera::class)
-        ->set('tipo', 'apoderados')
-        ->assertSee($apoderado->nombre)
-        ->set('restaurando', $apoderado->id)
-        ->set('motivo', 'Eliminado por error')
-        ->call('restaurar')
-        ->assertHasNoErrors();
-
-    expect($apoderado->fresh()->trashed())->toBeFalse()
-        ->and($apoderado->fresh()->delete_reason)->toBeNull()
-        ->and($user->fresh()->activo)->toBeTrue()
-        ->and(Auditoria::where('accion', 'restaurar')->where('entidad', 'Apoderado')->value('cambios'))->toBe(['motivo' => 'Eliminado por error']);
-});
-
 test('un hijo no se restaura si su grupo sigue eliminado', function () {
     $apoderado = crearFamilia();
     $grupo = GrupoFamiliar::find($apoderado->gruposIds()->first());
@@ -89,62 +57,6 @@ test('un hijo no se restaura si su grupo sigue eliminado', function () {
         ->set('motivo', 'Restaurar hijo')
         ->call('restaurar')
         ->assertHasErrors('motivo');
-});
-
-test('policies: un apoderado no puede ver otro grupo', function () {
-    $user = apoderadoConCuenta(['Mi Hijo Ficticio']);
-    $otra = crearFamilia(['nombre' => 'Otra Familia Ficticia'], ['Hijo Ajeno Ficticio']);
-    $grupoAjeno = GrupoFamiliar::find($otra->gruposIds()->first());
-    $grupoPropio = GrupoFamiliar::find($user->apoderado->gruposIds()->first());
-
-    expect($user->can('view', $grupoPropio))->toBeTrue()
-        ->and($user->can('view', $grupoAjeno))->toBeFalse()
-        ->and($user->can('view', $grupoAjeno->hijos()->first()))->toBeFalse()
-        ->and($user->can('view', $otra))->toBeFalse();
-
-    $this->actingAs($user)->get(route('panel.grupo', $grupoAjeno))->assertForbidden();
-
-    $this->actingAs($user)->get(route('mi-familia'))
-        ->assertOk()
-        ->assertSee('Mi Hijo Ficticio')
-        ->assertDontSee('Hijo Ajeno Ficticio')
-        ->assertDontSee('Otra Familia Ficticia');
-});
-
-test('un apoderado no puede agregar hijos a un grupo ajeno', function () {
-    $user = apoderadoConCuenta();
-    $grupoAjeno = GrupoFamiliar::find(crearFamilia()->gruposIds()->first());
-
-    Livewire::actingAs($user)->test(MiFamilia::class)
-        ->set('grupoNuevoHijo', $grupoAjeno->id)
-        ->set('nombreHijo', 'Intruso')
-        ->call('agregarHijo')
-        ->assertForbidden();
-
-    expect(Hijo::where('nombre', 'Intruso')->exists())->toBeFalse();
-});
-
-test('el apoderado agrega un hijo a su propio grupo', function () {
-    $user = apoderadoConCuenta();
-    $grupo = $user->apoderado->gruposIds()->first();
-
-    Livewire::actingAs($user)->test(MiFamilia::class)
-        ->set('grupoNuevoHijo', $grupo)
-        ->set('nombreHijo', 'Hijo Nuevo Ficticio')
-        ->call('agregarHijo')
-        ->assertHasNoErrors();
-
-    $hijo = Hijo::where('nombre', 'Hijo Nuevo Ficticio')->sole();
-    expect($hijo->grupo_familiar_id)->toBe($grupo)
-        ->and($hijo->vinculos()->where('apoderado_id', $user->apoderado->id)->exists())->toBeTrue();
-});
-
-test('un apoderado no edita nivel ni curso de sus hijos', function () {
-    $user = apoderadoConCuenta();
-    $hijo = Hijo::where('grupo_familiar_id', $user->apoderado->gruposIds()->first())->first();
-
-    expect($user->can('update', $hijo))->toBeFalse()
-        ->and($this->ejecutivo->can('update', $hijo))->toBeTrue();
 });
 
 test('el buscador encuentra por documento usando el hash, por hijo y por código', function () {
@@ -185,23 +97,47 @@ test('el buscador tiene rate limit', function () {
     $componente->set('q', 'una más')->assertSee('Demasiadas búsquedas');
 });
 
-test('si cambia la versión de la política se pide aceptarla de nuevo', function () {
-    $user = apoderadoConCuenta();
-    app(Parametros::class)->set('version_politica_vigente', 'v2');
+test('eliminar y restaurar un apoderado exige motivo y queda auditado', function () {
+    $apoderado = crearFamilia();
+    $grupo = GrupoFamiliar::find($apoderado->gruposIds()->first());
+    $this->actingAs($this->ejecutivo);
 
-    $this->actingAs($user)->get(route('mi-familia'))->assertRedirect(route('consentimiento'));
+    Livewire::test(FichaGrupo::class, ['grupo' => $grupo->id])
+        ->call('pedirMotivo', 'apoderado', $apoderado->id)
+        ->set('motivo', 'Ya no es apoderado')
+        ->call('confirmar');
 
-    Livewire::actingAs($user)->test(Consentimiento::class)
-        ->set('acepta', true)
-        ->call('aceptar')
-        ->assertRedirect(route('inicio'));
+    expect($apoderado->fresh()->trashed())->toBeTrue();
 
-    $this->actingAs($user)->get(route('mi-familia'))->assertOk();
+    Livewire::test(Papelera::class)
+        ->set('tipo', 'apoderados')
+        ->assertSee($apoderado->nombre)
+        ->set('restaurando', $apoderado->id)
+        ->set('motivo', 'Eliminado por error')
+        ->call('restaurar')
+        ->assertHasNoErrors();
+
+    expect($apoderado->fresh()->trashed())->toBeFalse()
+        ->and($apoderado->fresh()->delete_reason)->toBeNull()
+        ->and(Auditoria::where('accion', 'restaurar')->where('entidad', 'Apoderado')->value('cambios'))->toBe(['motivo' => 'Eliminado por error']);
 });
 
-test('el apoderado autorregistrado sin verificar su correo no entra a su familia', function () {
-    $user = apoderadoConCuenta();
-    $user->forceFill(['email_verified_at' => null])->save();
+test('policies: solo el personal accede a grupos, apoderados e hijos', function () {
+    $apoderado = crearFamilia();
+    $grupo = GrupoFamiliar::find($apoderado->gruposIds()->first());
+    $hijo = $grupo->hijos()->first();
 
-    $this->actingAs($user)->get(route('mi-familia'))->assertRedirect(route('verification.notice'));
+    expect($this->ejecutivo->can('view', $grupo))->toBeTrue()
+        ->and($this->ejecutivo->can('update', $hijo))->toBeTrue()
+        ->and($this->ejecutivo->can('view', $apoderado))->toBeTrue();
+
+    $this->get(route('panel.grupo', $grupo))->assertRedirect(route('login'));
+});
+
+test('el personal sin 2FA no puede ver fichas', function () {
+    $grupo = GrupoFamiliar::find(crearFamilia()->gruposIds()->first());
+
+    $this->actingAs(User::factory()->ejecutivo()->create())
+        ->get(route('panel.grupo', $grupo))
+        ->assertRedirect(route('seguridad.dos-factores'));
 });

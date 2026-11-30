@@ -41,11 +41,6 @@
                     <button type="button" wire:click="agregarHijo" class="text-sm underline text-indigo-700">+ Otro hijo</button>
                 </fieldset>
 
-                <label class="inline-flex items-center gap-2 text-sm">
-                    <input type="checkbox" wire:model="enviarActivacion" class="rounded border-gray-300 text-indigo-600">
-                    Enviar enlace de activación al correo
-                </label>
-
                 <div class="flex justify-end">
                     <x-primary-button>Registrar</x-primary-button>
                 </div>
