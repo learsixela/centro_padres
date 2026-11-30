@@ -5,12 +5,19 @@ namespace App\Models;
 use App\Enums\Rol;
 use App\Models\Concerns\Auditable;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 
-class User extends Authenticatable
+/**
+ * Los apoderados que se autorregistran deben verificar su correo; los que
+ * activan su cuenta por enlace y el personal creado por un admin ya quedan
+ * verificados.
+ */
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use Auditable, HasFactory, Notifiable, TwoFactorAuthenticatable;
@@ -46,6 +53,11 @@ class User extends Authenticatable
             'ultimo_acceso_at' => 'datetime',
             'two_factor_confirmed_at' => 'datetime',
         ];
+    }
+
+    public function apoderado(): HasOne
+    {
+        return $this->hasOne(Apoderado::class);
     }
 
     public function esAdministrador(): bool

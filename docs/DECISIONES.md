@@ -65,3 +65,28 @@ Decisiones tomadas durante el desarrollo que no estaban explícitas en `ESPECIFI
 | Alumnos vigentes sin correo | 9 | 8 importados + 1 egresado de 4° medio = 9 |
 | Cursos no reconocidos | — | 0 |
 | Apoderados con teléfono no normalizable | — | 33 (para corregir a mano) |
+
+## Fase 3 — Apoderados y grupos
+
+| # | Decisión | Motivo |
+|---|---|---|
+| 40 | `documento_hash` = HMAC-SHA256 de `"tipo:documento_normalizado"` con `APP_HASH_KEY`. Pasaportes y "otro" se normalizan a alfanumérico en mayúsculas (5–20 caracteres). | Evita colisiones entre tipos de documento; la búsqueda sigue siendo exacta. |
+| 41 | La detección de duplicados (regla 7) incluye apoderados **eliminados** y **usuarios** del personal con el mismo correo. Siempre responde "Este documento ya está registrado", aunque la coincidencia haya sido por correo. | No revelar si coincidió el documento o el correo (regla 8). |
+| 42 | El apoderado existente se guarda solo en la **sesión del servidor** (cifrada) para dirigir la solicitud de corrección, por 30 minutos. Nunca va al navegador ni al snapshot de Livewire (hay un test que lo comprueba). | Regla 8. |
+| 43 | El formulario público "Solicitar corrección" sin contexto busca por documento o correo y **siempre** responde "Recibimos tu solicitud". Si no hubo coincidencia, no crea nada. | Evita enumerar quién está registrado. |
+| 44 | `solicitudes_correccion.datos_propuestos` se guarda como **JSON cifrado** (`encrypted:array`), no como JSON plano. | Puede traer RUT y teléfono del solicitante. |
+| 45 | Autorregistro: crea un `User` sin verificar y Laravel le envía la verificación de correo (`MustVerifyEmail`). Las rutas del apoderado exigen correo verificado y la política vigente aceptada. Los que activan por enlace y el personal creado por un admin quedan verificados. | El enlace de activación ya prueba que el correo es suyo; el autorregistro no. |
+| 46 | Activación: tabla `tokens_activacion` (aprobada en el plan) con solo el **hash SHA-256** del token, 72 h y un solo uso. Reenviar invalida el enlace anterior. Si el ejecutivo ya había registrado el documento, el que se ingresa al activar debe coincidir. | §10 y control de identidad. |
+| 47 | Al activar, un apoderado `importado` pasa a `activo`. Los apoderados `importado` cuentan como validados para la regla 11. | Sus datos vienen del colegio. |
+| 48 | El envío masivo de activaciones lo dispara un admin (Admin → Activación de cuentas). Omite los correos compartidos por más de un apoderado (`users.email` es único: se resuelven a mano) y a quienes ya tienen un enlace vigente. Queda auditado (`envio_activaciones`). | Pregunta abierta 4. |
+| 49 | Cambio de apoderado aprobado: se crea un apoderado **nuevo** (`activo`, ya validado por el admin) con los datos propuestos; se cierran los vínculos vigentes del anterior con `motivo_cierre` y se crean los del nuevo; se le envía la activación **después del commit**. Si el documento propuesto es el del apoderado actual, se rechaza (corresponde una corrección), igual que si pertenece a un tercero. | Regla 8. |
+| 50 | Corrección aprobada: el admin marca qué campos aplicar (nombre, correo, celular, documento). Si cambia el correo de un apoderado con cuenta, también cambia el correo de su usuario (validando que sea único). | §3: aprueba el admin. |
+| 51 | Unión de grupos: los hijos cambian de `grupo_familiar_id` (sus vínculos los acompañan). Si el destino no tenía cuota ese año, la del origen se traspasa. Si ambos tenían, la del origen queda con el grupo eliminado y **sus pagos se reasignan en la fase 4** (método `reasignarPagos`, que devuelve el exceso a devolver). El origen se elimina con el motivo "Unido a GF-…". Todo en una transacción con bloqueo de filas. | Regla 9; los pagos llegan en la fase 4. |
+| 52 | Con dos apoderados en el mismo correo, el hijo que agrega un ejecutivo desde la ficha se vincula a **todos** los apoderados vigentes del grupo; el que agrega un apoderado desde "Mi familia", **solo a él**. | Coherente con la decisión 31. |
+| 53 | Eliminar un apoderado desactiva su cuenta; restaurarlo desde la papelera la reactiva. Un hijo no se restaura si su grupo sigue eliminado. | Regla 10 sin dejar accesos huérfanos. |
+| 54 | La papelera es para ejecutivos y administradores (§5: ambos pueden restaurar, con motivo), no solo para el admin como sugiere el §10. | La tabla de permisos del §5 lo permite al ejecutivo. |
+| 55 | En pantalla, el documento se muestra **enmascarado** incluso al personal (`••••678-5`). Para cambiarlo se ingresa uno nuevo; nunca se muestra completo. | Minimización: para operar basta el hash. |
+| 56 | El buscador tiene rate limit de 30 búsquedas por minuto por usuario; la búsqueda por documento prueba todos los tipos de documento sobre el hash. | §12: rate limit en búsquedas. |
+| 57 | Las pantallas de administración se abren desde tarjetas del panel; el menú superior queda con Panel, Buscar, Por validar y (admin) Solicitudes. | Menú usable en móvil. |
+| 58 | Pendiente para una fase posterior (no está asignado en el §15): la pantalla de **cursos 2027** y su asignación masiva por nivel. La ficha ya permite elegir curso si existen cursos para el nivel y el año activo. | Se propone incluirla en la fase 5 o en la 6. |
+| 59 | `DesarrolloSeeder` crea 14 familias ficticias: una con cuenta (`apoderado@demo.test`), una pendiente de validación (`pendiente@demo.test`, contraseña `password-demo`), dos "padres separados" con el mismo hijo y diez importadas sin cuenta. Los RUT son generados al azar con DV válido. | Probar a mano las reglas 7–11. |

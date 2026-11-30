@@ -72,6 +72,8 @@ class Usuarios extends Component
             'rol' => $this->nuevoRol,
             'activo' => true,
         ]);
+        // Creado por un administrador: el correo se confirma al definir la contraseña.
+        $user->email_verified_at = now();
         $user->save();
 
         Password::broker()->sendResetLink(['email' => $user->email]);

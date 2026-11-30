@@ -6,10 +6,12 @@ use App\Enums\EstadoApoderado;
 use App\Enums\TipoDocumento;
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\EliminaConMotivo;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Collection;
 
 /**
  * Documento y teléfono van cifrados (cast `encrypted`). La búsqueda por
@@ -60,5 +62,30 @@ class Apoderado extends Model
     public function vinculosVigentes(): HasMany
     {
         return $this->vinculos()->whereNull('vigente_hasta');
+    }
+
+    public function consentimientos(): HasMany
+    {
+        return $this->hasMany(Consentimiento::class);
+    }
+
+    /** Ids de los grupos familiares (no eliminados) donde tiene algún vínculo vigente. */
+    public function gruposIds(): Collection
+    {
+        return Hijo::query()
+            ->whereHas('vinculos', fn (Builder $q) => $q->where('apoderado_id', $this->id)->whereNull('vigente_hasta'))
+            ->whereHas('grupoFamiliar')
+            ->distinct()
+            ->pluck('grupo_familiar_id');
+    }
+
+    public function perteneceAGrupo(GrupoFamiliar $grupo): bool
+    {
+        return $this->gruposIds()->contains($grupo->id);
+    }
+
+    public function estaValidado(): bool
+    {
+        return in_array($this->estado, [EstadoApoderado::Activo, EstadoApoderado::Importado], true);
     }
 }

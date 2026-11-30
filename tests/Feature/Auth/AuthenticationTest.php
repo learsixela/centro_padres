@@ -84,7 +84,7 @@ test('el login tiene rate limit de 5 intentos por minuto', function () {
 test('el menú de navegación se muestra', function () {
     $this->actingAs(User::factory()->create());
 
-    $this->get('/inicio')
+    $this->get('/mi-familia')
         ->assertOk()
         ->assertSeeVolt('layout.navigation');
 });

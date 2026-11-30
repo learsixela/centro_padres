@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\EliminaConMotivo;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -48,6 +49,15 @@ class GrupoFamiliar extends Model
     public function cuotas(): HasMany
     {
         return $this->hasMany(Cuota::class);
+    }
+
+    /** Apoderados con al menos un vínculo vigente a un hijo del grupo. */
+    public function apoderadosVigentes(): Builder
+    {
+        return Apoderado::query()->whereHas(
+            'vinculosVigentes',
+            fn (Builder $q) => $q->whereIn('hijo_id', $this->hijos()->select('id'))
+        );
     }
 
     public function cuotaDe(AnioEscolar $anio): ?Cuota

@@ -2,6 +2,8 @@
 
 namespace App\Models\Concerns;
 
+use App\Models\User;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -24,6 +26,11 @@ trait EliminaConMotivo
             $modelo->deleted_by = null;
             $modelo->delete_reason = null;
         });
+    }
+
+    public function eliminadoPor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'deleted_by');
     }
 
     public function eliminarConMotivo(string $motivo): void

@@ -53,9 +53,10 @@ new #[Layout('layouts.guest')] #[Title('Ingresar')] class extends Component
         </div>
 
         <div class="flex items-center justify-between mt-6 gap-3">
-            <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}" wire:navigate>
-                ¿Olvidaste tu contraseña?
-            </a>
+            <div class="flex flex-col gap-1">
+                <a class="underline text-sm text-gray-600 hover:text-gray-900" href="{{ route('password.request') }}" wire:navigate>¿Olvidaste tu contraseña?</a>
+                <a class="underline text-sm text-gray-600 hover:text-gray-900" href="{{ route('registro') }}" wire:navigate>Registrarme como apoderado</a>
+            </div>
 
             <x-primary-button>
                 Ingresar

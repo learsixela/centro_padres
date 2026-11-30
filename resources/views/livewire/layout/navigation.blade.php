@@ -16,15 +16,15 @@ new class extends Component
 @php
     $enlaces = [];
     if (auth()->user()->esPersonal()) {
+        // Las pantallas de administración se abren desde las tarjetas del panel.
         $enlaces[] = ['ruta' => 'panel', 'texto' => 'Panel'];
+        $enlaces[] = ['ruta' => 'panel.buscar', 'texto' => 'Buscar'];
+        $enlaces[] = ['ruta' => 'panel.por-validar', 'texto' => 'Por validar'];
         if (auth()->user()->esAdministrador()) {
-            $enlaces[] = ['ruta' => 'admin.parametros', 'texto' => 'Parámetros'];
-            $enlaces[] = ['ruta' => 'admin.usuarios', 'texto' => 'Usuarios'];
-            $enlaces[] = ['ruta' => 'admin.auditoria', 'texto' => 'Auditoría'];
-            $enlaces[] = ['ruta' => 'admin.importacion', 'texto' => 'Importar'];
+            $enlaces[] = ['ruta' => 'admin.solicitudes', 'texto' => 'Solicitudes'];
         }
     } else {
-        $enlaces[] = ['ruta' => 'inicio', 'texto' => 'Mi familia'];
+        $enlaces[] = ['ruta' => 'mi-familia', 'texto' => 'Mi familia'];
     }
 @endphp
 

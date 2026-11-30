@@ -3,6 +3,10 @@
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">Panel del Centro de Padres</h2>
     </x-slot>
 
+    @php
+        $tarjeta = 'block bg-white shadow sm:rounded-lg p-5 hover:bg-gray-50';
+    @endphp
+
     <div class="py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <div class="bg-white shadow sm:rounded-lg p-6">
@@ -17,24 +21,57 @@
                 @endif
             </div>
 
-            @can('administrar')
+            <div>
+                <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Familias</h3>
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <a href="{{ route('admin.importacion') }}" wire:navigate class="block bg-white shadow sm:rounded-lg p-6 hover:bg-gray-50">
-                        <h3 class="font-semibold text-gray-900">Importar matrícula</h3>
-                        <p class="text-sm text-gray-600 mt-1">Carga inicial desde los Excel del colegio, con simulación previa.</p>
+                    <a href="{{ route('panel.buscar') }}" wire:navigate class="{{ $tarjeta }}">
+                        <h4 class="font-semibold text-gray-900">Buscar familia</h4>
+                        <p class="text-sm text-gray-600 mt-1">Por apoderado, hijo, RUT o código de grupo.</p>
                     </a>
-                    <a href="{{ route('admin.parametros') }}" wire:navigate class="block bg-white shadow sm:rounded-lg p-6 hover:bg-gray-50">
-                        <h3 class="font-semibold text-gray-900">Parámetros</h3>
-                        <p class="text-sm text-gray-600 mt-1">Año activo, monto de cuota, libros, retención y política.</p>
+                    <a href="{{ route('panel.registrar-familia') }}" wire:navigate class="{{ $tarjeta }}">
+                        <h4 class="font-semibold text-gray-900">Registrar familia</h4>
+                        <p class="text-sm text-gray-600 mt-1">En nombre de un apoderado.</p>
                     </a>
-                    <a href="{{ route('admin.usuarios') }}" wire:navigate class="block bg-white shadow sm:rounded-lg p-6 hover:bg-gray-50">
-                        <h3 class="font-semibold text-gray-900">Usuarios y roles</h3>
-                        <p class="text-sm text-gray-600 mt-1">Crear ejecutivos y administradores, activar o desactivar cuentas.</p>
+                    <a href="{{ route('panel.por-validar') }}" wire:navigate class="{{ $tarjeta }}">
+                        <h4 class="font-semibold text-gray-900">Apoderados por validar</h4>
+                        <p class="text-sm text-gray-600 mt-1">{{ $porValidar }} pendiente(s).</p>
                     </a>
-                    <a href="{{ route('admin.auditoria') }}" wire:navigate class="block bg-white shadow sm:rounded-lg p-6 hover:bg-gray-50">
-                        <h3 class="font-semibold text-gray-900">Auditoría</h3>
-                        <p class="text-sm text-gray-600 mt-1">Registro de cambios, exportaciones e importaciones.</p>
+                    <a href="{{ route('panel.papelera') }}" wire:navigate class="{{ $tarjeta }}">
+                        <h4 class="font-semibold text-gray-900">Papelera</h4>
+                        <p class="text-sm text-gray-600 mt-1">Registros eliminados, con restauración.</p>
                     </a>
+                </div>
+            </div>
+
+            @can('administrar')
+                <div>
+                    <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Administración</h3>
+                    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        <a href="{{ route('admin.solicitudes') }}" wire:navigate class="{{ $tarjeta }}">
+                            <h4 class="font-semibold text-gray-900">Solicitudes de corrección</h4>
+                            <p class="text-sm text-gray-600 mt-1">{{ $solicitudesPendientes }} pendiente(s).</p>
+                        </a>
+                        <a href="{{ route('admin.activaciones') }}" wire:navigate class="{{ $tarjeta }}">
+                            <h4 class="font-semibold text-gray-900">Activación de cuentas</h4>
+                            <p class="text-sm text-gray-600 mt-1">Envío masivo de enlaces a los apoderados.</p>
+                        </a>
+                        <a href="{{ route('admin.importacion') }}" wire:navigate class="{{ $tarjeta }}">
+                            <h4 class="font-semibold text-gray-900">Importar matrícula</h4>
+                            <p class="text-sm text-gray-600 mt-1">Carga inicial desde los Excel, con simulación.</p>
+                        </a>
+                        <a href="{{ route('admin.parametros') }}" wire:navigate class="{{ $tarjeta }}">
+                            <h4 class="font-semibold text-gray-900">Parámetros</h4>
+                            <p class="text-sm text-gray-600 mt-1">Año activo, cuota, libros, retención y política.</p>
+                        </a>
+                        <a href="{{ route('admin.usuarios') }}" wire:navigate class="{{ $tarjeta }}">
+                            <h4 class="font-semibold text-gray-900">Usuarios y roles</h4>
+                            <p class="text-sm text-gray-600 mt-1">Ejecutivos y administradores.</p>
+                        </a>
+                        <a href="{{ route('admin.auditoria') }}" wire:navigate class="{{ $tarjeta }}">
+                            <h4 class="font-semibold text-gray-900">Auditoría</h4>
+                            <p class="text-sm text-gray-600 mt-1">Registro de cambios y exportaciones.</p>
+                        </a>
+                    </div>
                 </div>
             @endcan
         </div>

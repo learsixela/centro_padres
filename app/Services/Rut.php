@@ -68,6 +68,12 @@ class Rut
         };
     }
 
+    /** Cuerpo → RUT normalizado con su DV (p. ej. para datos ficticios). */
+    public static function conDigito(int $cuerpo): string
+    {
+        return $cuerpo.'-'.self::digitoVerificador((string) $cuerpo);
+    }
+
     /** 12345678-5 → 12.345.678-5 (solo para mostrar). */
     public static function formatear(string $rut): string
     {

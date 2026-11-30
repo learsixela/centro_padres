@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\CabecerasSeguridad;
+use App\Http\Middleware\ExigirConsentimientoVigente;
 use App\Http\Middleware\ExigirDosFactores;
 use App\Http\Middleware\UsuarioActivo;
 use Illuminate\Foundation\Application;
@@ -21,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'dos-factores' => ExigirDosFactores::class,
+            'consentimiento' => ExigirConsentimientoVigente::class,
         ]);
 
         // Solo si hay Cloudflare Tunnel o reverse proxy delante (TRUSTED_PROXIES).

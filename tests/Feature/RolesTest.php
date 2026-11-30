@@ -38,7 +38,7 @@ test('el inicio redirige al personal al panel', function () {
 
 test('el menú muestra solo los enlaces del rol', function () {
     $this->actingAs(User::factory()->create())
-        ->get(route('inicio'))
+        ->get(route('mi-familia'))
         ->assertSee('Mi familia')
         ->assertDontSee('Auditoría');
 
