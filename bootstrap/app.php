@@ -3,9 +3,11 @@
 use App\Http\Middleware\CabecerasSeguridad;
 use App\Http\Middleware\ExigirDosFactores;
 use App\Http\Middleware\UsuarioActivo;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Support\Facades\Log;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -37,4 +39,15 @@ return Application::configure(basePath: dirname(__DIR__))
             'code',
             'recovery_code',
         ]);
+
+        // §12 Logs: el mensaje de QueryException incluye los valores (correos,
+        // hashes, nombres). Se registra solo el código y el SQL con "?".
+        $exceptions->report(function (QueryException $e) {
+            Log::error('Error de base de datos', [
+                'codigo' => $e->errorInfo[0] ?? $e->getCode(),
+                'sql' => $e->getSql(),
+            ]);
+
+            return false;
+        });
     })->create();

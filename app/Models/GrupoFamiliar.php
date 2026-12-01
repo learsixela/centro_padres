@@ -22,7 +22,7 @@ class GrupoFamiliar extends Model
 
     protected function casts(): array
     {
-        return ['revision_pendiente' => 'boolean'];
+        return ['revision_pendiente' => 'boolean', 'anonimizado_at' => 'datetime'];
     }
 
     protected static function booted(): void

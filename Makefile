@@ -1,4 +1,4 @@
-.PHONY: setup up down test pint pint-test fresh build shell
+.PHONY: setup up down test pint pint-test fresh build shell backup retencion-simular
 
 setup:
 	bash docker/setup.sh
@@ -27,3 +27,11 @@ build:
 
 shell:
 	docker compose exec app bash
+
+# Respaldo cifrado manual (ver README, "Respaldos").
+backup:
+	docker compose exec app bash docker/backup.sh
+
+# Retención: simulación (no cambia nada).
+retencion-simular:
+	docker compose exec app php artisan cpp:retencion --dry-run

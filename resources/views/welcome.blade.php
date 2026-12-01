@@ -27,6 +27,7 @@
             <a href="{{ route('libros') }}" class="inline-flex justify-center items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest hover:bg-gray-50">Comprar libros</a>
             <a href="{{ route('consultar-cuota') }}" class="inline-flex justify-center items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest hover:bg-gray-50">Consultar mi cuota</a>
             <a href="{{ route('solicitar-correccion') }}" class="inline-flex justify-center items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest hover:bg-gray-50">Corregir mis datos</a>
+            <a href="{{ route('mis-datos') }}" class="inline-flex justify-center items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest hover:bg-gray-50">Mis datos y derechos</a>
         </div>
 
         <p class="pt-4 text-xs text-gray-500">

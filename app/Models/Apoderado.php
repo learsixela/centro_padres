@@ -42,6 +42,7 @@ class Apoderado extends Model
         return [
             'tipo_documento' => TipoDocumento::class,
             'estado' => EstadoApoderado::class,
+            'anonimizado_at' => 'datetime',
             'documento_cifrado' => 'encrypted',
             'telefono_cifrado' => 'encrypted',
         ];

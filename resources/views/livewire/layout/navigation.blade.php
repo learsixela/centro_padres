@@ -22,6 +22,7 @@ new class extends Component
         $enlaces[] = ['ruta' => 'panel.transferencias', 'texto' => 'Transferencias'];
         $enlaces[] = ['ruta' => 'panel.por-validar', 'texto' => 'Por validar'];
         $enlaces[] = ['ruta' => 'panel.cuadre', 'texto' => 'Cuadre'];
+        $enlaces[] = ['ruta' => 'panel.reportes', 'texto' => 'Reportes'];
         if (auth()->user()->esAdministrador()) {
             $enlaces[] = ['ruta' => 'admin.solicitudes', 'texto' => 'Solicitudes'];
         }

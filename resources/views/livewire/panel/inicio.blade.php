@@ -32,6 +32,10 @@
                         <h4 class="font-semibold text-gray-900">Cuadre diario</h4>
                         <p class="text-sm text-gray-600 mt-1">Totales por medio de pago y por usuario.</p>
                     </a>
+                    <a href="{{ route('panel.reportes') }}" wire:navigate class="{{ $tarjeta }}">
+                        <h4 class="font-semibold text-gray-900">Reportes</h4>
+                        <p class="text-sm text-gray-600 mt-1">Recaudación por curso, morosos y devoluciones.</p>
+                    </a>
                 </div>
             </div>
 
@@ -84,6 +88,10 @@
                         <a href="{{ route('admin.solicitudes') }}" wire:navigate class="{{ $tarjeta }}">
                             <h4 class="font-semibold text-gray-900">Solicitudes de corrección</h4>
                             <p class="text-sm text-gray-600 mt-1">{{ $solicitudesPendientes }} pendiente(s).</p>
+                        </a>
+                        <a href="{{ route('admin.derechos') }}" wire:navigate class="{{ $tarjeta }}">
+                            <h4 class="font-semibold text-gray-900">Solicitudes de derechos</h4>
+                            <p class="text-sm text-gray-600 mt-1">{{ $derechosPendientes }} pendiente(s)@if ($derechosVencidos > 0) · <span class="text-red-700 font-semibold">{{ $derechosVencidos }} vencida(s)</span>@endif.</p>
                         </a>
                         <a href="{{ route('admin.importacion') }}" wire:navigate class="{{ $tarjeta }}">
                             <h4 class="font-semibold text-gray-900">Importar matrícula</h4>

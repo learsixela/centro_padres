@@ -8,6 +8,7 @@ use App\Livewire\Admin\Cursos;
 use App\Livewire\Admin\Importacion;
 use App\Livewire\Admin\Parametros;
 use App\Livewire\Admin\SolicitudesCorreccion;
+use App\Livewire\Admin\SolicitudesDerechos;
 use App\Livewire\Admin\Usuarios;
 use App\Livewire\Panel\ApoderadosPorValidar;
 use App\Livewire\Panel\Buscador;
@@ -17,9 +18,11 @@ use App\Livewire\Panel\FichaGrupo;
 use App\Livewire\Panel\Inicio as PanelInicio;
 use App\Livewire\Panel\Papelera;
 use App\Livewire\Panel\RegistrarFamilia;
+use App\Livewire\Panel\Reportes;
 use App\Livewire\Panel\Transferencias;
 use App\Livewire\Publico\ConsultarCuota;
 use App\Livewire\Publico\InformarTransferencia;
+use App\Livewire\Publico\MisDatos;
 use App\Livewire\Publico\PedidoLibros as PedidoLibrosPublico;
 use App\Livewire\Publico\Registro;
 use App\Livewire\Publico\SolicitarCorreccion;
@@ -35,6 +38,7 @@ Route::get('/registro', Registro::class)->name('registro');
 Route::get('/solicitar-correccion', SolicitarCorreccion::class)->name('solicitar-correccion');
 Route::get('/informar-transferencia', InformarTransferencia::class)->name('informar-transferencia');
 Route::get('/consultar-cuota', ConsultarCuota::class)->name('consultar-cuota');
+Route::get('/mis-datos', MisDatos::class)->name('mis-datos');
 Route::get('/libros', SolicitarLibros::class)->name('libros');
 // Enlace firmado y temporal que llega solo al correo registrado.
 Route::get('/libros/pedido/{grupo}', PedidoLibrosPublico::class)
@@ -69,6 +73,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/cuadre', Cuadre::class)->name('cuadre');
             Route::get('/pagos/{pago}/recibo.pdf', ReciboController::class)->whereNumber('pago')->name('recibo');
             Route::get('/libros/consolidado', ConsolidadoLibros::class)->name('consolidado-libros');
+            Route::get('/reportes', Reportes::class)->name('reportes');
         });
 
         Route::prefix('admin')->name('admin.')->middleware('can:administrar')->group(function () {
@@ -80,6 +85,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/solicitudes', SolicitudesCorreccion::class)->name('solicitudes');
             Route::get('/catalogo-libros', CatalogoLibros::class)->name('catalogo-libros');
             Route::get('/cursos', Cursos::class)->name('cursos');
+            Route::get('/derechos', SolicitudesDerechos::class)->name('derechos');
         });
     });
 });

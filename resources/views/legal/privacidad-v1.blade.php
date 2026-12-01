@@ -39,7 +39,7 @@
             <h2 class="font-semibold text-gray-900">Tus derechos</h2>
             <p>
                 Puedes ejercer los derechos de acceso, rectificación, supresión, oposición, portabilidad y bloqueo
-                (Ley 19.628, modificada por la Ley 21.719) desde la sección "Mis datos" o escribiendo al responsable.
+                (Ley 19.628, modificada por la Ley 21.719) desde la sección <a href="{{ route('mis-datos') }}" class="underline">Mis datos</a> o escribiendo al responsable.
                 Respondemos en un plazo de {{ app(\App\Services\Parametros::class)->entero('plazo_respuesta_derechos_dias') }} días corridos.
             </p>
         </section>

@@ -1,8 +1,13 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+/*
+| Tareas programadas (contenedor `scheduler`, zona America/Santiago).
+*/
+
+// §12 Retención: una vez al año (1 de marzo, 03:00), antes del inicio del año escolar.
+Schedule::command('cpp:retencion')->yearlyOn(3, 1, '03:00')->withoutOverlapping();
+
+// §12 Respaldos: todos los días a las 02:30, cifrados con age y con rotación.
+Schedule::exec('bash '.base_path('docker/backup.sh'))->dailyAt('02:30')->withoutOverlapping();
