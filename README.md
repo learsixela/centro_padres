@@ -14,8 +14,21 @@ Aplicación web para que el Centro de Padres controle la **cuota anual 2027** ($
 | Perfil | Cómo entra | Qué hace |
 |---|---|---|
 | **Apoderado** | Sin cuenta: formularios públicos | Registrar a su familia, informar transferencias, consultar la cuota, comprar libros, corregir datos y ejercer sus derechos (Mis datos). Los datos le llegan **solo al correo registrado**. |
-| **Ejecutivo** | Login + 2FA obligatorio | Buscar familias, ficha del grupo, registrar pagos, validar transferencias y apoderados, devoluciones, unir grupos, pedidos de libros, cuadre y reportes. |
-| **Administrador** | Login + 2FA obligatorio | Todo lo anterior y además: anular pagos, exenciones, importación, solicitudes de corrección y de derechos, parámetros, catálogo de libros, cursos, usuarios, auditoría y papelera. |
+| **Ejecutivo** | Login (+ 2FA si `CPP_EXIGIR_2FA=true`) | Buscar familias, ficha del grupo, registrar pagos, validar transferencias y apoderados, devoluciones, unir grupos, pedidos de libros, cuadre y reportes. |
+| **Administrador** | Login (+ 2FA si `CPP_EXIGIR_2FA=true`) | Todo lo anterior y además: anular pagos, exenciones, importación, solicitudes de corrección y de derechos, parámetros, catálogo de libros, cursos, usuarios, auditoría y papelera. |
+
+## Instalación en otro PC (Windows)
+
+La guía paso a paso desde la clonación está en **`docs/INSTALACION.md`**. Resumen, con Git y Docker Desktop instalados:
+
+```powershell
+cd C:\
+git clone https://github.com/learsixela/centro_padres.git
+cd C:\centro_padres
+powershell -ExecutionPolicy Bypass -File .\instalar.ps1
+```
+
+El script pregunta si es uso real o demostración y deja todo funcionando en http://localhost:8080. Para actualizar más adelante: `git pull` y volver a ejecutarlo.
 
 ## Instalación (desarrollo)
 

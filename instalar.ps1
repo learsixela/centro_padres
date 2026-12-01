@@ -167,8 +167,8 @@ if (-not (Leer-Env 'BACKUP_AGE_RECIPIENT')) {
 }
 
 # --- 8. Reiniciar worker y planificador para que tomen código y .env nuevos ---
-Escribir-Paso 'Reiniciando la cola de correos y el planificador'
-Ejecutar docker compose restart worker scheduler
+Escribir-Paso 'Reiniciando la cola de correos, el planificador y el servidor web'
+Ejecutar docker compose restart worker scheduler nginx
 
 # --- 9. Primer administrador (uso real, si aún no hay usuarios) ---
 if ($Modo -eq 'real') {
@@ -178,6 +178,23 @@ if ($Modo -eq 'real') {
         docker compose exec app php artisan cpp:crear-admin
         if ($LASTEXITCODE -ne 0) { Write-Host 'Puedes crearlo después con: docker compose exec app php artisan cpp:crear-admin' -ForegroundColor Yellow }
     }
+}
+
+# --- 10. Esperar a que la aplicación responda ---
+# Recién instaladas las dependencias, Docker Desktop en Windows puede tardar unos
+# segundos en servir bien los archivos de la carpeta compartida.
+Escribir-Paso 'Comprobando que la aplicación responde'
+$ok = $false
+foreach ($intento in 1..30) {
+    try {
+        $r = Invoke-WebRequest "http://localhost:$Puerto/" -UseBasicParsing -TimeoutSec 10
+        if ($r.StatusCode -eq 200) { $ok = $true; break }
+    } catch { }
+    Start-Sleep -Seconds 3
+}
+if (-not $ok) {
+    Write-Host "La aplicación aún no responde en http://localhost:$Puerto. Espera un minuto y recarga;" -ForegroundColor Yellow
+    Write-Host 'si sigue igual, revisa: docker compose logs app --tail 50' -ForegroundColor Yellow
 }
 
 # --- Listo ---
