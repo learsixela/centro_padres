@@ -156,7 +156,7 @@ test('la pantalla de 2FA exige confirmar la contraseña', function () {
         ->assertRedirect(route('password.confirm'));
 });
 
-test('con CPP_EXIGIR_2FA=false no se pide el código ni se obliga a configurarlo, y el panel lo advierte', function () {
+test('con CPP_EXIGIR_2FA=false no se pide el código ni se obliga a configurarlo', function () {
     config(['cpp.exigir_dos_factores' => false]);
     $conDosFactores = User::factory()->administrador()->conDosFactores()->create();
     $sinDosFactores = User::factory()->ejecutivo()->create();
@@ -170,7 +170,7 @@ test('con CPP_EXIGIR_2FA=false no se pide el código ni se obliga a configurarlo
 
     $this->actingAs($sinDosFactores)->get(route('panel'))
         ->assertOk()
-        ->assertSee('verificación en dos pasos está');
+        ->assertDontSee('Para acceder al panel debes activar');
 });
 
 test('por defecto la verificación en dos pasos es obligatoria', function () {

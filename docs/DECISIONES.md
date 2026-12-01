@@ -157,4 +157,4 @@ Decisiones tomadas durante el desarrollo que no estaban explícitas en `ESPECIFI
 
 | # | Decisión | Motivo |
 |---|---|---|
-| 102 | Interruptor **`CPP_EXIGIR_2FA`** (por defecto `true`). Con `false` no se pide el código al entrar ni se obliga a configurar la verificación en dos pasos; el panel muestra un aviso permanente. Los secretos 2FA ya configurados se conservan, así que al volver a `true` todo sigue funcionando. Los tests fijan `true`. | Pedido del product owner para uso local por ahora. §12 exige 2FA: debe volver a `true` antes de publicar el sistema. |
+| 102 | Interruptor **`CPP_EXIGIR_2FA`** (por defecto `true`). Con `false` no se pide el código al entrar ni se obliga a configurar la verificación en dos pasos; sin aviso en el panel (pedido del product owner). Los secretos 2FA ya configurados se conservan, así que al volver a `true` todo sigue funcionando. Los tests fijan `true`. | Pedido del product owner para uso local por ahora. §12 exige 2FA: debe volver a `true` antes de publicar el sistema. |

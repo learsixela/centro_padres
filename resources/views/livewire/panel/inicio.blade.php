@@ -9,13 +9,6 @@
 
     <div class="py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-            @unless (\App\Models\User::dosFactoresExigidos())
-                <div class="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="alert">
-                    La verificación en dos pasos está <strong>desactivada</strong> (<code>CPP_EXIGIR_2FA=false</code>).
-                    Úsalo solo en un equipo local de confianza; antes de publicar el sistema, vuelve a activarla.
-                </div>
-            @endunless
-
             <div class="bg-white shadow sm:rounded-lg p-6">
                 @if ($anio)
                     <p class="text-gray-700">
