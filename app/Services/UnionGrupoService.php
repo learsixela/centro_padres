@@ -7,6 +7,7 @@ use App\Models\Devolucion;
 use App\Models\GrupoFamiliar;
 use App\Models\Hijo;
 use App\Models\Pago;
+use App\Models\PedidoLibros;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -26,7 +27,7 @@ class UnionGrupoService
     ) {}
 
     /**
-     * @return array{hijos_movidos: int, cuotas_movidas: int, cuotas_fusionadas: int, exceso: int}
+     * @return array{hijos_movidos: int, cuotas_movidas: int, cuotas_fusionadas: int, pedidos_movidos: int, exceso: int}
      */
     public function unir(GrupoFamiliar $destino, GrupoFamiliar $origen, string $motivo): array
     {
@@ -74,6 +75,12 @@ class UnionGrupoService
                 $fusionadas++;
             }
 
+            // Los pedidos de libros (y sus pagos) siguen a los hijos.
+            $pedidos = PedidoLibros::withTrashed()->where('grupo_familiar_id', $origen->id)->get();
+            foreach ($pedidos as $pedido) {
+                $pedido->update(['grupo_familiar_id' => $destino->id]);
+            }
+
             $notas = trim(($destino->notas ?? '')."\nUnido con {$origen->codigo} el ".now()->format('d-m-Y').'.');
             $destino->update(['notas' => $notas]);
 
@@ -83,6 +90,7 @@ class UnionGrupoService
                 'hijos_movidos' => $hijos->count(),
                 'cuotas_movidas' => $movidas,
                 'cuotas_fusionadas' => $fusionadas,
+                'pedidos_movidos' => $pedidos->count(),
                 'exceso' => $exceso,
             ];
 

@@ -64,4 +64,21 @@ class GrupoFamiliar extends Model
     {
         return $this->cuotas()->where('anio_escolar_id', $anio->id)->first();
     }
+
+    public function pedidosLibros(): HasMany
+    {
+        return $this->hasMany(PedidoLibros::class);
+    }
+
+    /** Correos (en minúsculas, sin repetir) de los apoderados vigentes: único canal de avisos. */
+    public function correosApoderados(): array
+    {
+        return $this->apoderadosVigentes()
+            ->whereNotNull('email')
+            ->pluck('email')
+            ->map(fn ($e) => mb_strtolower($e))
+            ->unique()
+            ->values()
+            ->all();
+    }
 }

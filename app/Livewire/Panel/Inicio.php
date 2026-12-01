@@ -23,7 +23,7 @@ class Inicio extends Component
             'anio' => AnioEscolar::activo(),
             'porValidar' => Apoderado::query()->where('estado', EstadoApoderado::PendienteValidacion)->count(),
             'solicitudesPendientes' => SolicitudCorreccion::query()->where('estado', EstadoSolicitud::Pendiente)->count(),
-            'transferenciasPendientes' => Pago::query()->whereNotNull('cuota_id')->where('estado', EstadoPago::PorConfirmar)->count(),
+            'transferenciasPendientes' => Pago::query()->where('estado', EstadoPago::PorConfirmar)->count(),
         ]);
     }
 }

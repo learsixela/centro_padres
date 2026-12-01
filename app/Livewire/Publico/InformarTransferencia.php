@@ -11,6 +11,7 @@ use App\Services\IdentificacionApoderadoService;
 use App\Services\Pagos\PagoException;
 use App\Services\PagoService;
 use App\Services\Parametros;
+use App\Services\PedidoLibrosService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
@@ -28,6 +29,9 @@ use Livewire\Component;
 #[Title('Informar transferencia')]
 class InformarTransferencia extends Component
 {
+    /** cuota | libros (se imputa al pedido pendiente de pago más antiguo del grupo) */
+    public string $concepto = 'cuota';
+
     public string $email = '';
 
     public string $tipo_documento = 'rut';
@@ -49,7 +53,7 @@ class InformarTransferencia extends Component
         $this->fecha = now()->toDateString();
     }
 
-    public function informar(IdentificacionApoderadoService $identificacion, PagoService $pagos, ConsentimientoService $consentimientos): void
+    public function informar(IdentificacionApoderadoService $identificacion, PagoService $pagos, PedidoLibrosService $pedidos, ConsentimientoService $consentimientos): void
     {
         $clave = 'informar-transferencia|'.request()->ip();
 
@@ -63,6 +67,7 @@ class InformarTransferencia extends Component
         $tipo = TipoDocumento::tryFrom($this->tipo_documento);
 
         $this->validate([
+            'concepto' => ['required', Rule::in(['cuota', 'libros'])],
             'email' => ['required', 'email:rfc', 'max:190'],
             'tipo_documento' => ['required', Rule::enum(TipoDocumento::class)],
             'documento' => ['nullable', 'string', 'max:30', new DocumentoValido($tipo)],
@@ -81,13 +86,15 @@ class InformarTransferencia extends Component
         $grupos = $identificacion->grupos($apoderados);
         $anio = AnioEscolar::activo();
 
-        // Solo si identifica exactamente un grupo con cuota del año activo.
+        // Solo si identifica exactamente un grupo con cuota (o pedido pendiente) del año activo.
         if ($anio && $grupos->count() === 1) {
-            $cuota = Cuota::query()->where('grupo_familiar_id', $grupos->first())->where('anio_escolar_id', $anio->id)->first();
+            $destino = $this->concepto === 'libros'
+                ? $pedidos->pendienteDelGrupo($grupos->first())
+                : Cuota::query()->where('grupo_familiar_id', $grupos->first())->where('anio_escolar_id', $anio->id)->first();
 
-            if ($cuota) {
+            if ($destino) {
                 try {
-                    $pagos->informarTransferencia($cuota, (int) $this->monto, Carbon::parse($this->fecha), $this->nro_operacion);
+                    $pagos->informarTransferencia($destino, (int) $this->monto, Carbon::parse($this->fecha), $this->nro_operacion);
 
                     foreach ($apoderados as $apoderado) {
                         if (! $consentimientos->tieneVigente($apoderado)) {
@@ -100,7 +107,7 @@ class InformarTransferencia extends Component
             }
         }
 
-        $this->reset('documento', 'monto', 'nro_operacion', 'acepta_politica');
+        $this->reset('documento', 'monto', 'nro_operacion', 'acepta_politica', 'concepto');
         $this->enviado = true;
     }
 

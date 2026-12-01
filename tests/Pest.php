@@ -2,12 +2,14 @@
 
 use App\Enums\TipoDocumento;
 use App\Models\Apoderado;
+use App\Models\Nivel;
 use App\Models\User;
 use App\Services\Apoderados\DatosRegistro;
 use App\Services\RegistroApoderadoService;
 use App\Services\Rut;
 use Database\Factories\UserFactory;
 use Database\Seeders\AniosEscolaresSeeder;
+use Database\Seeders\LibrosCatalogoSeeder;
 use Database\Seeders\NivelesSeeder;
 use Database\Seeders\ParametrosSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -55,14 +57,17 @@ function crearFamilia(array $datos = [], array $hijos = ['Hijo Ficticio Uno']): 
             nombre: $datos['nombre'] ?? fake()->name(),
             email: $datos['email'] ?? fake()->unique()->safeEmail(),
             telefono: $datos['telefono'] ?? '+56911112222',
-            hijos: array_map(fn ($n) => ['nombre' => $n, 'nivel_id' => null], $hijos),
+            // Cada hijo: 'Nombre' (nivel pendiente) o ['Nombre', 'codigo de nivel'].
+            hijos: array_map(fn ($h) => is_array($h)
+                ? ['nombre' => $h[0], 'nivel_id' => Nivel::porCodigo($h[1])?->id]
+                : ['nombre' => $h, 'nivel_id' => null], $hijos),
         ),
         $datos['ejecutivo'] ?? User::factory()->ejecutivo()->create(),
     );
 }
 
-/** Carga los datos base (niveles, años, parámetros). */
+/** Carga los datos base (niveles, años, parámetros, catálogo de libros). */
 function sembrarBase(): void
 {
-    test()->seed([NivelesSeeder::class, AniosEscolaresSeeder::class, ParametrosSeeder::class]);
+    test()->seed([NivelesSeeder::class, AniosEscolaresSeeder::class, ParametrosSeeder::class, LibrosCatalogoSeeder::class]);
 }

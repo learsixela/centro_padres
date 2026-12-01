@@ -30,7 +30,7 @@ class Transferencias extends Component
 
     private function pendiente(int $id): Pago
     {
-        return Pago::query()->whereNotNull('cuota_id')->where('estado', EstadoPago::PorConfirmar)->findOrFail($id);
+        return Pago::query()->where('estado', EstadoPago::PorConfirmar)->findOrFail($id);
     }
 
     public function confirmar(int $id, PagoService $pagos): void
@@ -62,9 +62,8 @@ class Transferencias extends Component
     {
         return view('livewire.panel.transferencias', [
             'pagos' => Pago::query()
-                ->whereNotNull('cuota_id')
                 ->where('estado', EstadoPago::PorConfirmar)
-                ->with(['cuota.grupoFamiliar', 'informadoPor:id,name'])
+                ->with(['cuota.grupoFamiliar', 'cuota.anioEscolar', 'pedido.grupoFamiliar', 'informadoPor:id,name'])
                 ->orderBy('fecha_pago')
                 ->paginate(30),
         ]);

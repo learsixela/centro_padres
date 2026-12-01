@@ -183,6 +183,7 @@
                 <div class="space-y-6">
                     {{-- Cuota --}}
                     <livewire:panel.cuota-grupo :grupo-id="$grupo->id" :key="'cuota-'.$grupo->id" />
+                    <livewire:panel.pedidos-grupo :grupo-id="$grupo->id" :key="'pedidos-'.$grupo->id" />
 
                     {{-- Notas y revisión --}}
                     <section class="bg-white shadow sm:rounded-lg p-5 text-sm space-y-2">

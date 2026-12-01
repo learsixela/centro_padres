@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Models\GrupoFamiliar;
 use App\Models\Pago;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -23,10 +24,15 @@ class TransferenciaRechazada extends Mailable implements ShouldQueue
 
     public function content(): Content
     {
+        $pago = Pago::with(['cuota.anioEscolar', 'pedido'])->findOrFail($this->pagoId);
+
         return new Content(
             view: 'mail.transferencia-rechazada',
             text: 'mail.transferencia-rechazada-texto',
-            with: ['pago' => Pago::with(['cuota.grupoFamiliar' => fn ($q) => $q->withTrashed()])->findOrFail($this->pagoId)],
+            with: [
+                'pago' => $pago,
+                'codigo' => GrupoFamiliar::withTrashed()->find($pago->grupoFamiliarId())?->codigo,
+            ],
         );
     }
 }

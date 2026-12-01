@@ -17,6 +17,7 @@
                             <th class="p-3">Fecha</th>
                             <th class="p-3">N.° operación</th>
                             <th class="p-3 text-right">Monto</th>
+                            <th class="p-3">Concepto</th>
                             <th class="p-3">Grupo</th>
                             <th class="p-3">Informada por</th>
                             <th class="p-3"></th>
@@ -28,7 +29,8 @@
                                 <td class="p-3 whitespace-nowrap">{{ $p->fecha_pago->format('d-m-Y') }}</td>
                                 <td class="p-3 font-mono">{{ $p->nro_comprobante }}</td>
                                 <td class="p-3 text-right font-medium">{{ \App\Support\Formato::pesos($p->monto) }}</td>
-                                <td class="p-3"><a href="{{ route('panel.grupo', $p->cuota->grupo_familiar_id) }}" class="underline font-mono" wire:navigate>{{ $p->cuota->grupoFamiliar?->codigo ?? 'eliminado' }}</a></td>
+                                <td class="p-3">{{ $p->esDeLibros() ? 'Libros '.$p->pedido->numero() : 'Cuota' }}</td>
+                                <td class="p-3"><a href="{{ route('panel.grupo', $p->grupoFamiliarId()) }}" class="underline font-mono" wire:navigate>{{ $p->destino()->grupoFamiliar?->codigo ?? 'eliminado' }}</a></td>
                                 <td class="p-3">{{ $p->informadoPor?->name ?? 'Apoderado (formulario)' }}</td>
                                 <td class="p-3 whitespace-nowrap">
                                     @if ($rechazando === $p->id)
@@ -47,7 +49,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="6" class="p-4 text-gray-500">No hay transferencias pendientes.</td></tr>
+                            <tr><td colspan="7" class="p-4 text-gray-500">No hay transferencias pendientes.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

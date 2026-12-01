@@ -67,6 +67,15 @@ class Parametros
         return Cache::rememberForever(self::CACHE, fn () => Parametro::query()->pluck('valor', 'clave')->all());
     }
 
+    /** Datos de la cuenta para transferencias, en una línea (para correos). */
+    public function datosTransferencia(): string
+    {
+        return collect([
+            'transferencia_banco', 'transferencia_tipo_cuenta', 'transferencia_numero_cuenta',
+            'transferencia_titular', 'transferencia_rut', 'transferencia_email',
+        ])->map(fn ($clave) => $this->get($clave))->filter()->join(' · ');
+    }
+
     public function olvidarCache(): void
     {
         Cache::forget(self::CACHE);

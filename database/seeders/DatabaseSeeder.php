@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             NivelesSeeder::class,
             AniosEscolaresSeeder::class,
             ParametrosSeeder::class,
+            LibrosCatalogoSeeder::class,
         ]);
 
         if (app()->environment('local')) {

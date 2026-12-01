@@ -19,7 +19,7 @@
 
     <table>
         <tr><td>N.° de recibo</td><td class="valor">{{ $pago->numeroRecibo() }}</td></tr>
-        <tr><td>Concepto</td><td class="valor">Cuota Centro de Padres {{ $cuota->anioEscolar->anio }}</td></tr>
+        <tr><td>Concepto</td><td class="valor">{{ $pago->concepto() }}</td></tr>
         <tr><td>Grupo familiar</td><td class="valor">{{ $grupo->codigo }}</td></tr>
         <tr><td>Fecha del pago</td><td class="valor">{{ $pago->fecha_pago->format('d-m-Y') }}</td></tr>
         <tr><td>Medio de pago</td><td class="valor">{{ $pago->medio->etiqueta() }}</td></tr>
@@ -30,10 +30,10 @@
     </table>
 
     <table>
-        <tr><td>Monto de la cuota</td><td class="valor">{{ \App\Support\Formato::pesos($resumen['monto']) }}</td></tr>
+        <tr><td>Monto {{ $de }}</td><td class="valor">{{ \App\Support\Formato::pesos($resumen['monto']) }}</td></tr>
         <tr><td>Total pagado a la fecha</td><td class="valor">{{ \App\Support\Formato::pesos($resumen['pagado']) }}</td></tr>
         <tr><td>Saldo</td><td class="valor">{{ \App\Support\Formato::pesos($resumen['saldo']) }}</td></tr>
-        <tr><td>Estado de la cuota</td><td class="valor">{{ $resumen['estado']->etiqueta() }}</td></tr>
+        <tr><td>Estado {{ $de }}</td><td class="valor">{{ $resumen['estado']->etiqueta() }}</td></tr>
     </table>
 
     <p class="nota">

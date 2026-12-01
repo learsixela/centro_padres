@@ -5,13 +5,15 @@ namespace App\Services;
 use App\Enums\EstadoApoderado;
 use App\Enums\EstadoCuota;
 use App\Enums\EstadoPago;
+use App\Enums\EstadoPedido;
 use App\Enums\MedioPago;
+use App\Mail\PedidoLibrosPagado;
 use App\Mail\ReciboPago;
 use App\Mail\TransferenciaRechazada;
-use App\Models\Apoderado;
 use App\Models\Cuota;
 use App\Models\GrupoFamiliar;
 use App\Models\Pago;
+use App\Models\PedidoLibros;
 use App\Models\User;
 use App\Services\Pagos\PagoException;
 use App\Support\Formato;
@@ -21,13 +23,15 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 
 /**
- * Pagos de cuota (§7, reglas 2–4). Todo lo que toca dinero va en una
- * transacción con bloqueo de la cuota y recalcula su estado.
+ * Pagos de cuota y de pedidos de libros (§7, reglas 2–5). Todo lo que toca
+ * dinero va en una transacción con bloqueo del destino (cuota o pedido) y
+ * recalcula su estado.
  */
 class PagoService
 {
     public function __construct(
         private CuotaService $cuotas,
+        private PedidoLibrosService $pedidos,
         private AuditoriaService $auditoria,
     ) {}
 
@@ -36,7 +40,7 @@ class PagoService
      * transferencia ya vista en la cartola). Nace `confirmado`.
      */
     public function registrar(
-        Cuota $cuota,
+        Cuota|PedidoLibros $destino,
         int $monto,
         MedioPago $medio,
         CarbonInterface $fecha,
@@ -45,12 +49,11 @@ class PagoService
     ): Pago {
         $comprobante = $this->normalizarComprobante($medio, $comprobante);
 
-        $pago = DB::transaction(function () use ($cuota, $monto, $medio, $fecha, $comprobante, $usuario) {
-            $cuota = $this->bloquear($cuota);
-            $this->validarConfirmable($cuota, $monto);
+        [$pago, $pedidoPagado] = DB::transaction(function () use ($destino, $monto, $medio, $fecha, $comprobante, $usuario) {
+            $destino = $this->bloquear($destino);
+            $this->validarConfirmable($destino, $monto);
 
-            $pago = $this->crear([
-                'cuota_id' => $cuota->id,
+            $pago = $this->crear($this->columnaDestino($destino) + [
                 'monto' => $monto,
                 'medio' => $medio,
                 'estado' => EstadoPago::Confirmado,
@@ -61,12 +64,10 @@ class PagoService
                 'confirmado_at' => now(),
             ]);
 
-            $this->cuotas->recalcular($cuota);
-
-            return $pago;
+            return [$pago, $this->recalcular($destino)];
         });
 
-        $this->enviarRecibo($pago);
+        $this->avisarPago($pago, $pedidoPagado);
 
         return $pago;
     }
@@ -75,10 +76,10 @@ class PagoService
      * Regla 3: transferencia informada (por el apoderado en el formulario
      * público o por un ejecutivo). Nace `por_confirmar` y no cuenta hasta
      * que se confirme. Si el mismo n.° de operación fue rechazado antes para
-     * esta misma cuota, se reabre en vez de crear un pago nuevo.
+     * este mismo destino, se reabre en vez de crear un pago nuevo.
      */
     public function informarTransferencia(
-        Cuota $cuota,
+        Cuota|PedidoLibros $destino,
         int $monto,
         CarbonInterface $fecha,
         string $nroOperacion,
@@ -90,7 +91,11 @@ class PagoService
             throw new PagoException('El monto debe ser mayor que cero.');
         }
 
-        return DB::transaction(function () use ($cuota, $monto, $fecha, $nro, $informadoPor) {
+        if ($destino instanceof PedidoLibros && $destino->estado === EstadoPedido::Anulado) {
+            throw new PagoException('El pedido está anulado.');
+        }
+
+        return DB::transaction(function () use ($destino, $monto, $fecha, $nro, $informadoPor) {
             $existente = Pago::query()
                 ->where('medio', MedioPago::Transferencia)
                 ->where('nro_comprobante', $nro)
@@ -98,7 +103,7 @@ class PagoService
                 ->first();
 
             if ($existente) {
-                if ($existente->cuota_id === $cuota->id && $existente->estado === EstadoPago::Rechazado) {
+                if ($this->esDelDestino($existente, $destino) && $existente->estado === EstadoPago::Rechazado) {
                     $existente->update([
                         'monto' => $monto,
                         'fecha_pago' => $fecha,
@@ -115,8 +120,7 @@ class PagoService
                 throw new PagoException('Ese número de operación ya fue informado.');
             }
 
-            return $this->crear([
-                'cuota_id' => $cuota->id,
+            return $this->crear($this->columnaDestino($destino) + [
                 'monto' => $monto,
                 'medio' => MedioPago::Transferencia,
                 'estado' => EstadoPago::PorConfirmar,
@@ -130,15 +134,15 @@ class PagoService
     /** Un ejecutivo valida la transferencia contra la cartola (regla 3). */
     public function confirmar(Pago $pago, User $usuario): void
     {
-        DB::transaction(function () use ($pago, $usuario) {
+        $pedidoPagado = DB::transaction(function () use ($pago, $usuario) {
             $pago = Pago::query()->lockForUpdate()->findOrFail($pago->id);
 
             if ($pago->estado !== EstadoPago::PorConfirmar) {
                 throw new PagoException('Solo se pueden confirmar pagos por confirmar.');
             }
 
-            $cuota = $this->bloquear($pago->cuota);
-            $this->validarConfirmable($cuota, $pago->monto);
+            $destino = $this->bloquear($pago->destino());
+            $this->validarConfirmable($destino, $pago->monto);
 
             $pago->update([
                 'estado' => EstadoPago::Confirmado,
@@ -146,10 +150,10 @@ class PagoService
                 'confirmado_at' => now(),
             ]);
 
-            $this->cuotas->recalcular($cuota);
+            return $this->recalcular($destino);
         });
 
-        $this->enviarRecibo($pago->fresh());
+        $this->avisarPago($pago->fresh(), $pedidoPagado);
     }
 
     public function rechazar(Pago $pago, User $usuario, string $motivo): void
@@ -172,10 +176,10 @@ class PagoService
                 'confirmado_at' => now(),
             ]);
 
-            $this->cuotas->recalcular($this->bloquear($pago->cuota));
+            $this->recalcular($this->bloquear($pago->destino()));
         });
 
-        foreach ($this->correosDelGrupo($pago->cuota->grupoFamiliar) as $email) {
+        foreach ($this->correosDelPago($pago) as $email) {
             Mail::to($email)->queue(new TransferenciaRechazada($pago->id));
         }
     }
@@ -208,7 +212,7 @@ class PagoService
                 'motivo_anulacion' => mb_substr(trim($motivo), 0, 500),
             ]);
 
-            $this->cuotas->recalcular($this->bloquear($pago->cuota));
+            $this->recalcular($this->bloquear($pago->destino()));
 
             $this->auditoria->registrar('anular_pago', $pago, ['monto' => $pago->monto, 'motivo' => $motivo]);
         });
@@ -217,19 +221,30 @@ class PagoService
     /** Correos de los apoderados vigentes del grupo (para recibos y avisos). */
     public function correosDelGrupo(GrupoFamiliar $grupo): array
     {
-        return $grupo->apoderadosVigentes()
-            ->whereNotNull('email')
-            ->pluck('email')
-            ->map(fn ($e) => mb_strtolower($e))
-            ->unique()
-            ->values()
-            ->all();
+        return $grupo->correosApoderados();
     }
 
-    private function enviarRecibo(Pago $pago): void
+    /** Lo que falta para completar la cuota o el pedido. */
+    public function saldo(Cuota|PedidoLibros $destino): int
     {
-        foreach ($this->correosDelGrupo($pago->cuota->grupoFamiliar) as $email) {
+        return $destino instanceof Cuota ? $this->cuotas->saldo($destino) : $this->pedidos->saldo($destino);
+    }
+
+    private function correosDelPago(Pago $pago): array
+    {
+        $grupo = GrupoFamiliar::withTrashed()->find($pago->grupoFamiliarId());
+
+        return $grupo ? $grupo->correosApoderados() : [];
+    }
+
+    private function avisarPago(Pago $pago, bool $pedidoPagado): void
+    {
+        foreach ($this->correosDelPago($pago) as $email) {
             Mail::to($email)->queue(new ReciboPago($pago->id));
+
+            if ($pedidoPagado) {
+                Mail::to($email)->queue(new PedidoLibrosPagado($pago->pedido_libros_id));
+            }
         }
     }
 
@@ -246,26 +261,56 @@ class PagoService
         }
     }
 
-    private function bloquear(Cuota $cuota): Cuota
+    private function columnaDestino(Cuota|PedidoLibros $destino): array
     {
-        return Cuota::query()->lockForUpdate()->findOrFail($cuota->id);
+        return $destino instanceof Cuota
+            ? ['cuota_id' => $destino->id]
+            : ['pedido_libros_id' => $destino->id];
+    }
+
+    private function esDelDestino(Pago $pago, Cuota|PedidoLibros $destino): bool
+    {
+        return $destino instanceof Cuota
+            ? $pago->cuota_id === $destino->id
+            : $pago->pedido_libros_id === $destino->id;
+    }
+
+    private function bloquear(Cuota|PedidoLibros $destino): Cuota|PedidoLibros
+    {
+        return $destino::query()->lockForUpdate()->findOrFail($destino->id);
+    }
+
+    /** Recalcula el estado; true si un pedido acaba de quedar pagado. */
+    private function recalcular(Cuota|PedidoLibros $destino): bool
+    {
+        if ($destino instanceof Cuota) {
+            $this->cuotas->recalcular($destino);
+
+            return false;
+        }
+
+        return $this->pedidos->recalcular($destino);
     }
 
     /**
-     * Reglas para que un pago cuente: cuota no exenta, grupo con al menos
-     * un apoderado validado (regla 11) y sin pasar el monto de la cuota (§8).
+     * Reglas para que un pago cuente: cuota no exenta o pedido vigente, grupo
+     * con al menos un apoderado validado (regla 11) y sin pasar el saldo (§8).
      */
-    private function validarConfirmable(Cuota $cuota, int $monto): void
+    private function validarConfirmable(Cuota|PedidoLibros $destino, int $monto): void
     {
         if ($monto <= 0) {
             throw new PagoException('El monto debe ser mayor que cero.');
         }
 
-        if ($cuota->estado === EstadoCuota::Exenta) {
+        if ($destino instanceof Cuota && $destino->estado === EstadoCuota::Exenta) {
             throw new PagoException('La cuota está exenta: no corresponde registrar pagos.');
         }
 
-        $grupo = GrupoFamiliar::withTrashed()->findOrFail($cuota->grupo_familiar_id);
+        if ($destino instanceof PedidoLibros && $destino->estado === EstadoPedido::Anulado) {
+            throw new PagoException('El pedido está anulado.');
+        }
+
+        $grupo = GrupoFamiliar::withTrashed()->findOrFail($destino->grupo_familiar_id);
 
         if ($grupo->trashed()) {
             throw new PagoException('El grupo familiar está eliminado.');
@@ -279,10 +324,12 @@ class PagoService
             throw new PagoException('El apoderado aún no está validado: valídalo antes de confirmar pagos (regla 11).');
         }
 
-        $saldo = $this->cuotas->saldo($cuota);
+        $saldo = $this->saldo($destino);
 
         if ($monto > $saldo) {
-            throw new PagoException('El monto supera el saldo de la cuota ('.Formato::pesos($saldo).').');
+            $de = $destino instanceof Cuota ? 'de la cuota' : 'del pedido';
+
+            throw new PagoException("El monto supera el saldo {$de} (".Formato::pesos($saldo).').');
         }
     }
 

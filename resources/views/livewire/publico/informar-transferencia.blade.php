@@ -22,6 +22,15 @@
         @endif
 
         <form wire:submit="informar" class="space-y-4">
+            <fieldset>
+                <legend class="block font-medium text-sm text-gray-700">¿Qué pagaste?</legend>
+                <div class="mt-1 flex gap-4 text-sm">
+                    <label class="inline-flex items-center gap-2"><input type="radio" value="cuota" wire:model="concepto" class="border-gray-300 text-indigo-600"> Cuota del Centro de Padres</label>
+                    <label class="inline-flex items-center gap-2"><input type="radio" value="libros" wire:model="concepto" class="border-gray-300 text-indigo-600"> Pedido de libros</label>
+                </div>
+                <x-input-error :messages="$errors->get('concepto')" class="mt-1" />
+            </fieldset>
+
             <div>
                 <x-input-label for="email" value="Correo con que registraste a tu familia" />
                 <x-text-input id="email" type="email" wire:model="email" class="mt-1 block w-full" autocomplete="email" />

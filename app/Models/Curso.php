@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Curso extends Model
 {
@@ -22,5 +23,10 @@ class Curso extends Model
     public function nivel(): BelongsTo
     {
         return $this->belongsTo(Nivel::class);
+    }
+
+    public function hijos(): HasMany
+    {
+        return $this->hasMany(Hijo::class);
     }
 }

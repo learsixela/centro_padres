@@ -3,10 +3,14 @@
 namespace Database\Seeders;
 
 use App\Enums\EstadoApoderado;
+use App\Enums\MedioPago;
 use App\Enums\TipoDocumento;
+use App\Models\AnioEscolar;
+use App\Models\Cuota;
 use App\Models\Nivel;
 use App\Models\User;
 use App\Services\Apoderados\DatosRegistro;
+use App\Services\PagoService;
 use App\Services\RegistroApoderadoService;
 use App\Services\Rut;
 use Database\Factories\UserFactory;
@@ -69,7 +73,16 @@ class DesarrolloSeeder extends Seeder
         ])->all();
 
         // Familia activa (registrada por un ejecutivo). RUT conocido para probar formularios públicos.
-        $registro->registrar(new DatosRegistro(TipoDocumento::Rut, self::RUT_DEMO, 'Apoderado Demo', 'apoderado@demo.test', '+56911112222', $hijos(2)), $ejecutivo);
+        // Sus hijos van en kínder y 3° medio, y su cuota queda pagada: sirve para probar la compra de libros.
+        $demo = $registro->registrar(new DatosRegistro(TipoDocumento::Rut, self::RUT_DEMO, 'Apoderado Demo', 'apoderado@demo.test', '+56911112222', [
+            ['nombre' => 'Hija Demo Kínder', 'nivel_id' => Nivel::porCodigo('K')->id],
+            ['nombre' => 'Hijo Demo Tercero Medio', 'nivel_id' => Nivel::porCodigo('11')->id],
+        ]), $ejecutivo);
+        $cuotaDemo = Cuota::query()->where('grupo_familiar_id', $demo->gruposIds()->first())->sole();
+        app(PagoService::class)->registrar($cuotaDemo, $cuotaDemo->monto, MedioPago::Efectivo, now(), null, $ejecutivo);
+
+        // En desarrollo la compra de libros parte abierta (en producción la abre un administrador).
+        AnioEscolar::activo()?->update(['abre_compra_libros' => true]);
 
         // Registrada desde el formulario público: pendiente de validación.
         $registro->registrar(new DatosRegistro(TipoDocumento::Rut, $rut(), 'Pendiente Demo', 'pendiente@demo.test', null, $hijos(1)));

@@ -3,7 +3,7 @@
     @if ($solicitud?->estado === \App\Enums\EstadoSolicitud::Aprobada)
         <p>Tu solicitud n.° {{ $solicitudId }} fue <strong>aprobada</strong>.</p>
         @if ($solicitud->tipo === \App\Enums\TipoSolicitud::CambioApoderado)
-            <p>Si aún no tienes cuenta, te llegará un correo aparte con el enlace para activarla.</p>
+            <p>Desde ahora puedes usar los formularios del sitio (informar transferencias, consultar la cuota, comprar libros) con este correo.</p>
         @endif
     @else
         <p>Tu solicitud n.° {{ $solicitudId }} fue <strong>rechazada</strong>.</p>

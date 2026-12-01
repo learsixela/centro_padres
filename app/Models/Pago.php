@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use LogicException;
 
 /**
- * Pago de una cuota (o, en la fase 5, de un pedido de libros). Nunca se
+ * Pago de una cuota o de un pedido de libros (exactamente uno). Nunca se
  * borra: se anula con motivo (regla 6).
  */
 class Pago extends Model
@@ -63,6 +63,35 @@ class Pago extends Model
     public function cuota(): BelongsTo
     {
         return $this->belongsTo(Cuota::class);
+    }
+
+    public function pedido(): BelongsTo
+    {
+        return $this->belongsTo(PedidoLibros::class, 'pedido_libros_id')->withTrashed();
+    }
+
+    public function esDeLibros(): bool
+    {
+        return $this->pedido_libros_id !== null;
+    }
+
+    /** Cuota o pedido al que se imputa el pago. */
+    public function destino(): Cuota|PedidoLibros
+    {
+        return $this->esDeLibros() ? $this->pedido : $this->cuota;
+    }
+
+    public function grupoFamiliarId(): int
+    {
+        return $this->destino()->grupo_familiar_id;
+    }
+
+    /** Descripción para correos, recibos y bandejas (sin datos personales). */
+    public function concepto(): string
+    {
+        return $this->esDeLibros()
+            ? 'Pedido de libros '.$this->pedido->numero()
+            : 'Cuota Centro de Padres '.$this->cuota->anioEscolar->anio;
     }
 
     public function devoluciones(): HasMany

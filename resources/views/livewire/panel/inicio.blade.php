@@ -57,6 +57,26 @@
                 </div>
             </div>
 
+            <div>
+                <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Libros</h3>
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <a href="{{ route('panel.consolidado-libros') }}" wire:navigate class="{{ $tarjeta }}">
+                        <h4 class="font-semibold text-gray-900">Consolidado de libros</h4>
+                        <p class="text-sm text-gray-600 mt-1">Por nivel, curso y asignatura, para la editorial.</p>
+                    </a>
+                    @can('administrar')
+                        <a href="{{ route('admin.catalogo-libros') }}" wire:navigate class="{{ $tarjeta }}">
+                            <h4 class="font-semibold text-gray-900">Catálogo de libros</h4>
+                            <p class="text-sm text-gray-600 mt-1">Precios por nivel y asignatura.</p>
+                        </a>
+                        <a href="{{ route('admin.cursos') }}" wire:navigate class="{{ $tarjeta }}">
+                            <h4 class="font-semibold text-gray-900">Cursos {{ $anio?->anio }}</h4>
+                            <p class="text-sm text-gray-600 mt-1">Crear cursos y asignarlos por nivel.</p>
+                        </a>
+                    @endcan
+                </div>
+            </div>
+
             @can('administrar')
                 <div>
                     <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Administración</h3>

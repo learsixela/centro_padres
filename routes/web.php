@@ -3,12 +3,15 @@
 use App\Http\Controllers\Admin\InformeImportacionController;
 use App\Http\Controllers\Panel\ReciboController;
 use App\Livewire\Admin\Auditoria;
+use App\Livewire\Admin\CatalogoLibros;
+use App\Livewire\Admin\Cursos;
 use App\Livewire\Admin\Importacion;
 use App\Livewire\Admin\Parametros;
 use App\Livewire\Admin\SolicitudesCorreccion;
 use App\Livewire\Admin\Usuarios;
 use App\Livewire\Panel\ApoderadosPorValidar;
 use App\Livewire\Panel\Buscador;
+use App\Livewire\Panel\ConsolidadoLibros;
 use App\Livewire\Panel\Cuadre;
 use App\Livewire\Panel\FichaGrupo;
 use App\Livewire\Panel\Inicio as PanelInicio;
@@ -17,8 +20,10 @@ use App\Livewire\Panel\RegistrarFamilia;
 use App\Livewire\Panel\Transferencias;
 use App\Livewire\Publico\ConsultarCuota;
 use App\Livewire\Publico\InformarTransferencia;
+use App\Livewire\Publico\PedidoLibros as PedidoLibrosPublico;
 use App\Livewire\Publico\Registro;
 use App\Livewire\Publico\SolicitarCorreccion;
+use App\Livewire\Publico\SolicitarLibros;
 use App\Livewire\Seguridad\DosFactores;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +35,12 @@ Route::get('/registro', Registro::class)->name('registro');
 Route::get('/solicitar-correccion', SolicitarCorreccion::class)->name('solicitar-correccion');
 Route::get('/informar-transferencia', InformarTransferencia::class)->name('informar-transferencia');
 Route::get('/consultar-cuota', ConsultarCuota::class)->name('consultar-cuota');
+Route::get('/libros', SolicitarLibros::class)->name('libros');
+// Enlace firmado y temporal que llega solo al correo registrado.
+Route::get('/libros/pedido/{grupo}', PedidoLibrosPublico::class)
+    ->whereNumber('grupo')
+    ->middleware(['signed', 'cache.headers:no_store;private', 'throttle:30,1'])
+    ->name('libros.pedido');
 
 // --- Personal autenticado (ejecutivos y administradores) ---
 Route::middleware('auth')->group(function () {
@@ -57,6 +68,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/transferencias', Transferencias::class)->name('transferencias');
             Route::get('/cuadre', Cuadre::class)->name('cuadre');
             Route::get('/pagos/{pago}/recibo.pdf', ReciboController::class)->whereNumber('pago')->name('recibo');
+            Route::get('/libros/consolidado', ConsolidadoLibros::class)->name('consolidado-libros');
         });
 
         Route::prefix('admin')->name('admin.')->middleware('can:administrar')->group(function () {
@@ -66,6 +78,8 @@ Route::middleware('auth')->group(function () {
             Route::get('/importacion', Importacion::class)->name('importacion');
             Route::get('/importacion/informe.csv', InformeImportacionController::class)->name('importacion.informe');
             Route::get('/solicitudes', SolicitudesCorreccion::class)->name('solicitudes');
+            Route::get('/catalogo-libros', CatalogoLibros::class)->name('catalogo-libros');
+            Route::get('/cursos', Cursos::class)->name('cursos');
         });
     });
 });
