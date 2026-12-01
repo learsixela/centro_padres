@@ -187,3 +187,34 @@ En Linux/Mac también sirve `bash docker/setup.sh`. Hace lo mismo, salvo los val
 | La página muestra "Error del servidor" o "502" justo después de instalar | Espera un minuto y recarga. Si persiste: `docker compose restart app nginx`. |
 | Error al clonar dentro de OneDrive o carpetas lentas | Clona en `C:\centro_padres`. |
 | Olvidé la contraseña del administrador | Crea otro con `docker compose exec app php artisan cpp:crear-admin` y, desde él, desactiva o reemplaza el anterior en **Usuarios y roles**. |
+
+## 10. Publicar: apoderados por internet y personal por Tailscale
+
+Esquema:
+- **Apoderados:** `https://cuotas.<dominio>`, por Cloudflare Tunnel. Ven solo los formularios públicos; `/login` y `/panel` responden "no encontrado".
+- **Personal:** `https://<equipo>.<red>.ts.net`, por Tailscale. Ahí están el login y el panel, solo para dispositivos de tu red Tailscale.
+
+Pasos:
+1. **Cloudflare** (el dominio debe estar en tu cuenta):
+   1. Ve a *Networking → Tunnels → Create Tunnel*, ponle de nombre `centro-padres` y elige el entorno **Docker**.
+   2. Copia el token: es el texto largo después de `--token`.
+   3. En el túnel, abre *Routes → Add route → Published application*.
+   4. Subdominio `cuotas`, tu dominio, y en *Service URL* escribe `http://nginx:8081`. Es la entrada pública: **no** uses el puerto 80.
+2. **Tailscale:**
+   1. Instala Tailscale en el PC e inicia sesión.
+   2. La primera vez, habilita **Serve/HTTPS** en tu red. El script muestra el enlace para hacerlo.
+3. En la carpeta de la instalación:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\publicar.ps1 -Dominio cuotas.tudominio.cl
+   ```
+   El script pide el token sin mostrarlo. Luego:
+   - Deja la instalación en modo producción.
+   - Levanta el túnel.
+   - Publica el panel en Tailscale.
+   - Comprueba las dos entradas.
+4. **Personal:** cada persona instala Tailscale y la **invitas a tu red** desde https://login.tailscale.com/admin/users. Entra con la dirección `https://<equipo>.<red>.ts.net`.
+
+Notas:
+- Con `APP_ENV=production` la aplicación exige HTTPS. Usa siempre las dos direcciones `https://`, también desde el mismo PC. `http://localhost:<puerto>` ya no sirve para iniciar sesión.
+- Los avisos por correo a los administradores llevan enlaces a la dirección pública, donde el panel no existe. Ábrelos reemplazando el dominio por la dirección de Tailscale.
+- Para dejar de publicar: en `.env`, quita `tunel` de `COMPOSE_PROFILES`, ejecuta `docker compose up -d --remove-orphans` y luego `tailscale serve reset`.
