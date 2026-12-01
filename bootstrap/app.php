@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\CabecerasSeguridad;
+use App\Http\Middleware\EntradaPublica;
 use App\Http\Middleware\ExigirDosFactores;
 use App\Http\Middleware\UsuarioActivo;
 use Illuminate\Database\QueryException;
@@ -16,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Global (antes que todo): la entrada pública solo ve los formularios de apoderados.
+        $middleware->prepend(EntradaPublica::class);
+
         $middleware->web(append: [
             CabecerasSeguridad::class,
             UsuarioActivo::class,

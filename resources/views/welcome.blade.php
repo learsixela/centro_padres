@@ -30,8 +30,10 @@
             <a href="{{ route('mis-datos') }}" class="inline-flex justify-center items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest hover:bg-gray-50">Mis datos y derechos</a>
         </div>
 
-        <p class="pt-4 text-xs text-gray-500">
-            ¿Eres del equipo del Centro de Padres? <a href="{{ route('login') }}" class="underline">Ingreso del personal</a>
-        </p>
+        @unless (\App\Http\Middleware\EntradaPublica::esPublica(request()))
+            <p class="pt-4 text-xs text-gray-500">
+                ¿Eres del equipo del Centro de Padres? <a href="{{ route('login') }}" class="underline">Ingreso del personal</a>
+            </p>
+        @endunless
     </div>
 </x-guest-layout>

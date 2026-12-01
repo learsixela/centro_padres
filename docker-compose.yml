@@ -28,7 +28,10 @@ services:
   nginx:
     image: nginx:1.27-alpine
     ports:
-      - "${APP_PORT:-8080}:80"
+      # Entrada interna (login y panel). APP_BIND=127.0.0.1 la deja solo en este equipo
+      # (Tailscale Serve la publica en la red privada). La pública (8081) no se publica:
+      # solo la alcanza el contenedor cloudflared.
+      - "${APP_BIND:-0.0.0.0}:${APP_PORT:-8080}:80"
     volumes:
       - ./:/var/www/html:ro
       - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
@@ -57,11 +60,23 @@ services:
       retries: 20
     restart: unless-stopped
 
+  # Cloudflare Tunnel: publica en internet SOLO la entrada pública (nginx:8081).
+  # Se activa con COMPOSE_PROFILES=tunel y el token del túnel en CLOUDFLARE_TUNNEL_TOKEN.
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunel"]
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      - nginx
+    restart: unless-stopped
+
   mailpit:
     image: axllent/mailpit:latest
     profiles: ["dev"]
     ports:
-      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
     restart: unless-stopped
 
 volumes:

@@ -21,13 +21,27 @@
 .PARAMETER Con2FA
     Exige la verificación en dos pasos al personal. Por defecto queda desactivada
     (uso local en un equipo de confianza).
+
+.PARAMETER Proyecto
+    Nombre del proyecto de Docker (por defecto "centro_padres"). Usa otro nombre para
+    tener una segunda instalación en el mismo PC, p. ej. una de pruebas y otra real.
+
+.PARAMETER PuertoDB
+    Puerto local de MySQL (por defecto 33060). Cámbialo en una segunda instalación.
+
+.PARAMETER PuertoCorreo
+    Puerto local de Mailpit (por defecto 8025). Cámbialo en una segunda instalación.
 #>
 [CmdletBinding()]
 param(
     [ValidateSet('real', 'demo')]
     [string]$Modo,
     [int]$Puerto = 8080,
-    [switch]$Con2FA
+    [switch]$Con2FA,
+    [ValidatePattern('^[a-z0-9][a-z0-9_-]*$')]
+    [string]$Proyecto = 'centro_padres',
+    [int]$PuertoDB = 33060,
+    [int]$PuertoCorreo = 8025
 )
 
 # Los comandos nativos se verifican con $LASTEXITCODE (en Windows PowerShell 5.1,
@@ -98,6 +112,9 @@ if ($primeraVez) {
 
     Copy-Item '.env.example' $archivoEnv
     Fijar-Env 'APP_ENV' 'local'                 # "production" fuerza HTTPS; en un PC local se usa http.
+    Fijar-Env 'COMPOSE_PROJECT_NAME' $Proyecto  # contenedores y volúmenes propios de esta instalación
+    Fijar-Env 'DB_FORWARD_PORT' "$PuertoDB"
+    Fijar-Env 'MAILPIT_PORT' "$PuertoCorreo"
     Fijar-Env 'APP_PORT' "$Puerto"
     Fijar-Env 'APP_URL' "http://localhost:$Puerto"
     Fijar-Env 'CPP_EXIGIR_2FA' ($(if ($Con2FA) { 'true' } else { 'false' }))
