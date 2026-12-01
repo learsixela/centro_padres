@@ -1,0 +1,26 @@
+# Ajustes para un servidor Linux (VPS). desplegar-vps.sh lo activa con
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.vps.yml   (en .env)
+#
+# En Linux los permisos de la carpeta compartida sí se aplican: PHP-FPM, la
+# cola y el planificador corren como www-data, y si algún proceso (p. ej. un
+# "artisan" lanzado como root) crea un log o una caché, los demás no pueden
+# escribirlo. Con esto TODO corre como www-data, también "docker compose exec".
+# El instalador deja la carpeta del proyecto como propiedad de www-data (33:33).
+
+x-usuario: &usuario
+  user: "www-data"
+  environment:
+    TZ: America/Santiago
+    # El HOME de www-data (/var/www) es de root: composer, npm y tinker
+    # necesitan una carpeta personal escribible.
+    HOME: /tmp
+    COMPOSER_HOME: /tmp/composer
+    npm_config_cache: /tmp/npm
+
+services:
+  app:
+    <<: *usuario
+  worker:
+    <<: *usuario
+  scheduler:
+    <<: *usuario

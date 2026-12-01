@@ -30,6 +30,19 @@ powershell -ExecutionPolicy Bypass -File .\instalar.ps1
 
 El script pregunta si es uso real o demostración y deja todo funcionando en http://localhost:8080. Para actualizar más adelante: `git pull` y volver a ejecutarlo.
 
+## Despliegue en un servidor (VPS Linux, p. ej. Contabo)
+
+Guía completa en **`docs/DESPLIEGUE_VPS.md`**. En un Ubuntu recién creado, como root:
+
+```bash
+apt-get update && apt-get install -y git
+git clone https://github.com/learsixela/centro_padres.git /opt/centro_padres
+cd /opt/centro_padres
+bash desplegar-vps.sh --dominio cuotas.tudominio.cl
+```
+
+Apoderados por Cloudflare Tunnel, personal por Tailscale, y solo SSH abierto a internet.
+
 ## Instalación (desarrollo)
 
 Requisitos: Docker Desktop (o Docker Engine + Compose v2) y `make` (opcional).
