@@ -29,8 +29,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'dos-factores' => ExigirDosFactores::class,
         ]);
 
-        // Solo si hay Cloudflare Tunnel o reverse proxy delante (TRUSTED_PROXIES).
-        $middleware->trustProxies(at: env('TRUSTED_PROXIES'));
+        // Proxies de confianza: se leen de config/trustedproxy.php (TRUSTED_PROXIES).
+        // No usar env() aquí: en las peticiones web se evalúa antes de cargar el .env.
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Nunca reenviar al formulario ni registrar datos sensibles.
