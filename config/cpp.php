@@ -27,6 +27,12 @@ return [
     */
     'exigir_dos_factores' => (bool) env('CPP_EXIGIR_2FA', true),
 
+    /*
+    | Sembrar usuarios y familias ficticias de demostración (solo con
+    | APP_ENV=local). En una instalación de uso real: false.
+    */
+    'datos_demo' => (bool) env('CPP_DATOS_DEMO', true),
+
     'validar_dns_email' => (bool) env('CPP_VALIDAR_DNS_EMAIL', true),
 
     'backup' => [

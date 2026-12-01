@@ -18,7 +18,8 @@ class DatabaseSeeder extends Seeder
             LibrosCatalogoSeeder::class,
         ]);
 
-        if (app()->environment('local')) {
+        // Datos ficticios solo en local y si CPP_DATOS_DEMO no está en false.
+        if (app()->environment('local') && config('cpp.datos_demo')) {
             $this->call(DesarrolloSeeder::class);
         }
     }
