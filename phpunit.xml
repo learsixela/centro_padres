@@ -34,6 +34,7 @@
         <env name="APP_TIMEZONE" value="America/Santiago"/>
         <env name="TRUSTED_PROXIES" value=""/>
         <env name="CPP_VALIDAR_DNS_EMAIL" value="false"/>
+        <env name="CPP_EXIGIR_2FA" value="true"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>

@@ -63,7 +63,7 @@ class LoginForm extends Form
 
         RateLimiter::clear($this->throttleKey());
 
-        if ($user->hasEnabledTwoFactorAuthentication()) {
+        if (User::dosFactoresExigidos() && $user->hasEnabledTwoFactorAuthentication()) {
             Session::put([
                 'login.id' => $user->getKey(),
                 'login.remember' => $this->remember,

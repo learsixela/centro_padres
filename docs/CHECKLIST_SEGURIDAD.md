@@ -24,7 +24,7 @@ Revisada punto por punto al cierre de la fase 6. Para cada punto se indica **dó
 - ✅ Cookies `secure` en producción y `httponly`, sesión cifrada. — `SeguridadTest` › "la sesión usa cookies httponly y cifradas".
 - ✅ Contraseñas con bcrypt (12 rondas); mínimo 12 caracteres para administradores creados por consola. — `SeguridadTest` (`cpp:crear-admin`).
 - ✅ Rate limit: login 5/min, desafío 2FA, buscador, detección de duplicados 5/min por IP, cada formulario público 5/min por IP y 1 correo cada 10 min por dirección, enlace de libros 30/min. — `AuthenticationTest`, `DosFactoresTest`, `RegistroTest`, `FormulariosPublicosTest`, `LibrosPublicoTest`, `DerechosTest`.
-- ✅ 2FA (TOTP) **obligatorio** para todo el personal; no se puede desactivar; códigos de recuperación de un solo uso. — `DosFactoresTest`.
+- ⚠️ 2FA (TOTP) **obligatorio** para todo el personal; no se puede desactivar desde la app; códigos de recuperación de un solo uso. Existe el interruptor `CPP_EXIGIR_2FA` para uso local (decisión 102): **debe estar en `true` en producción**. — `DosFactoresTest`.
 - ✅ Cabeceras de seguridad por middleware: CSP básica, `X-Frame-Options: DENY`, `Referrer-Policy`, `X-Content-Type-Options`, `Permissions-Policy`. — `SeguridadTest` › "las respuestas incluyen las cabeceras de seguridad".
 - ✅ Usuarios desactivados son expulsados aunque tengan sesión abierta. — `AuthenticationTest`.
 - ✅ Enlaces públicos con datos (compra de libros): firmados, con vencimiento de 60 min, `Cache-Control: no-store, private`. — `LibrosPublicoTest`.

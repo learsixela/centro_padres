@@ -155,3 +155,25 @@ test('la pantalla de 2FA exige confirmar la contraseña', function () {
         ->get(route('seguridad.dos-factores'))
         ->assertRedirect(route('password.confirm'));
 });
+
+test('con CPP_EXIGIR_2FA=false no se pide el código ni se obliga a configurarlo, y el panel lo advierte', function () {
+    config(['cpp.exigir_dos_factores' => false]);
+    $conDosFactores = User::factory()->administrador()->conDosFactores()->create();
+    $sinDosFactores = User::factory()->ejecutivo()->create();
+
+    Volt::test('pages.auth.login')
+        ->set('form.email', $conDosFactores->email)
+        ->set('form.password', 'password')
+        ->call('login')
+        ->assertRedirect(route('inicio', absolute: false));
+    $this->assertAuthenticatedAs($conDosFactores);
+
+    $this->actingAs($sinDosFactores)->get(route('panel'))
+        ->assertOk()
+        ->assertSee('verificación en dos pasos está');
+});
+
+test('por defecto la verificación en dos pasos es obligatoria', function () {
+    expect(config('cpp.exigir_dos_factores'))->toBeTrue()
+        ->and(User::dosFactoresExigidos())->toBeTrue();
+});

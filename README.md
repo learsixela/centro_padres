@@ -64,6 +64,7 @@ En `local`, el seeder crea **datos ficticios**:
 2. `cp .env.example .env` y completa:
    - `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://tu-dominio`.
    - `SESSION_SECURE_COOKIE=true`.
+   - `CPP_EXIGIR_2FA=true` (verificación en dos pasos obligatoria; solo se apaga para uso local).
    - `COMPOSE_PROFILES=` (vacío, para que no se levante Mailpit).
    - Contraseñas fuertes en `DB_PASSWORD` y `DB_ROOT_PASSWORD`.
    - SMTP real (`MAIL_*`) y remitente.

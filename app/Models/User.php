@@ -68,9 +68,15 @@ class User extends Authenticatable
         return $this->rol?->esPersonal() ?? false;
     }
 
-    /** El personal debe tener 2FA confirmado para entrar al panel. */
+    /** El personal debe tener 2FA confirmado para entrar al panel (salvo CPP_EXIGIR_2FA=false). */
     public function requiereConfigurarDosFactores(): bool
     {
-        return $this->esPersonal() && ! $this->hasEnabledTwoFactorAuthentication();
+        return self::dosFactoresExigidos() && $this->esPersonal() && ! $this->hasEnabledTwoFactorAuthentication();
+    }
+
+    /** §12 exige 2FA para el personal; CPP_EXIGIR_2FA=false lo apaga (solo uso local). */
+    public static function dosFactoresExigidos(): bool
+    {
+        return (bool) config('cpp.exigir_dos_factores', true);
     }
 }

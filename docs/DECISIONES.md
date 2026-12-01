@@ -152,3 +152,9 @@ Decisiones tomadas durante el desarrollo que no estaban explícitas en `ESPECIFI
 | 99 | **Morosos**: código del grupo, estado, saldo, apoderados vigentes con su correo y niveles/cursos de los hijos (sin nombres de alumnos, RUT ni teléfono). Verlo queda auditado (`ver_listado`); **exportarlo es solo del administrador**. Recaudación y devoluciones los exporta cualquier miembro del personal. Toda exportación queda auditada. | §10, §12 (vistas de listados completos). |
 | 100 | Los errores de base de datos se registran en el log **sin los valores** (solo código y SQL con `?`), porque el mensaje de `QueryException` los incluiría. | §12 Logs. |
 | 101 | **Cobertura**: no se instaló un driver de cobertura (pcov/xdebug) porque no está en el stack declarado. El resumen de cobertura (`docs/COBERTURA.md`) mapea los tests a las reglas y requisitos. Para medir líneas, basta agregar `pcov` a `docker/php/Dockerfile` y correr `pest --coverage` (requiere aprobación). | PROMPT: no instalar paquetes fuera del stack sin preguntar. |
+
+## Ajustes posteriores
+
+| # | Decisión | Motivo |
+|---|---|---|
+| 102 | Interruptor **`CPP_EXIGIR_2FA`** (por defecto `true`). Con `false` no se pide el código al entrar ni se obliga a configurar la verificación en dos pasos; el panel muestra un aviso permanente. Los secretos 2FA ya configurados se conservan, así que al volver a `true` todo sigue funcionando. Los tests fijan `true`. | Pedido del product owner para uso local por ahora. §12 exige 2FA: debe volver a `true` antes de publicar el sistema. |

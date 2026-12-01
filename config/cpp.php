@@ -20,6 +20,13 @@ return [
     | Validación DNS del dominio del correo en formularios (§8). Solo se
     | desactiva en tests, que no tienen red.
     */
+    /*
+    | Verificación en dos pasos obligatoria para el personal (§12). Con
+    | false no se pide el código al entrar ni se obliga a configurarlo.
+    | Solo para uso local en un equipo de confianza: en producción, true.
+    */
+    'exigir_dos_factores' => (bool) env('CPP_EXIGIR_2FA', true),
+
     'validar_dns_email' => (bool) env('CPP_VALIDAR_DNS_EMAIL', true),
 
     'backup' => [
