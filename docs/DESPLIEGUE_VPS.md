@@ -88,6 +88,46 @@ Además, el script:
 4. **Personal.** Cada persona instala Tailscale en su equipo o celular. Luego la **invitas a tu red** desde https://login.tailscale.com/admin/users. Entra con la dirección `https://<servidor>.<red>.ts.net` que mostró el script.
    - La primera vez que inicie sesión, el sistema le pedirá configurar la verificación en dos pasos con una app como Google Authenticator.
 
+### Lo que NO viaja con `git clone`
+
+El repositorio tiene todo el código, pero los datos reales nunca se versionan. Quedan solo en tu PC y hay que pasarlos a mano:
+
+**a) Excel de matrícula** (`storage/app/private/import/*.xlsx` en tu PC). Lo más simple y seguro es subirlos desde el panel, sin copiar archivos por SSH:
+1. Entra por Tailscale como administrador → **Panel → Importar matrícula** (`/panel/admin/importacion`).
+2. Sube los tres Excel, marca **Solo simular** y revisa el informe.
+3. Si está bien, desmarca la simulación e importa.
+4. Borra los Excel de tu PC (y de Descargas, papelera, etc.) cuando ya no los necesites.
+
+Si prefieres la consola:
+```powershell
+scp "storage\app\private\import\*.xlsx" root@123.45.67.89:/opt/centro_padres/storage/app/private/import/
+```
+```bash
+cd /opt/centro_padres && chown -R 33:33 storage/app/private/import
+docker compose exec app php artisan cpp:importar "REGISTRO ESCOLAR PREBASICA.xlsx" "REGISTRO ESCOLAR BASICA.xlsx" "REGISTRO ESCOLAR MEDIA.xlsx" --dry-run
+# Si el resumen está bien, repite sin --dry-run. Después:
+rm storage/app/private/import/*.xlsx
+```
+
+**b) Base de datos de tu PC (solo si ya registraste pagos u otros datos reales en ella).** Si tu instalación local solo tiene datos de demostración, sáltate esto: el servidor empieza limpio. Si tiene datos reales, hay que llevar la base **y las mismas claves**, porque los RUT y teléfonos están cifrados con ellas:
+1. En tu PC, exporta la base:
+   ```powershell
+   docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysqldump -u cpp --single-transaction --no-tablespaces cpp' > cpp.sql
+   ```
+2. Copia `APP_KEY` y `APP_HASH_KEY` de tu `.env` local al `.env` del servidor (reemplazando las que generó el script). Solo esas dos: el resto del `.env` local es de desarrollo.
+3. Sube y restaura (reemplaza todo lo que haya en la base del servidor):
+   ```powershell
+   scp cpp.sql root@123.45.67.89:/root/cpp.sql
+   ```
+   ```bash
+   cd /opt/centro_padres
+   docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -u cpp cpp' < /root/cpp.sql
+   rm /root/cpp.sql
+   docker compose exec app php artisan migrate --force
+   docker compose restart app worker scheduler
+   ```
+4. Borra `cpp.sql` de tu PC. Ojo: en ese caso los usuarios de la base local (y sus contraseñas y 2FA) pasan al servidor; revisa que no queden usuarios de demostración en **Panel → Usuarios y roles**.
+
 ## 6. Correo de salida (SMTP)
 
 Sin SMTP, los correos a los apoderados no salen; quedan retenidos en Mailpit. Con **Brevo** (gratis hasta 300 correos al día):
